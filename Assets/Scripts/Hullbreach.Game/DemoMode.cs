@@ -186,7 +186,6 @@ namespace Hullbreach.Game
 
             if (State == DemoState.Fly)
             {
-                if (input.FirePressed && playerShip != null) playerShip.RequestFire();
                 if (input.OverlayPressed && playerRenderer != null)
                 {
                     playerRenderer.Overlay = NextOverlay(playerRenderer.Overlay);

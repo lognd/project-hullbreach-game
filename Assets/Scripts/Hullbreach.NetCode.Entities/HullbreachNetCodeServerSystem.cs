@@ -374,6 +374,7 @@ namespace Hullbreach.NetCode.Entities
                     Velocity = ship.Velocity,
                     AngularVelocity = ship.AngularVelocity,
                     Radius = 0f,
+                    ChargeFraction = ship.WeaponKeys.Length > 0 ? ship.ChargeFraction : 0f,
                 });
             }
 
@@ -411,6 +412,10 @@ namespace Hullbreach.NetCode.Entities
                     Velocity = projectile.Velocity,
                     AngularVelocity = 0f,
                     Radius = projectile.Radius,
+                    MuzzleOrigin = projectile.MuzzleOrigin,
+                    MuzzleDirection = projectile.MuzzleDirection,
+                    SpawnTick = projectile.SpawnTick,
+                    IsCharged = projectile.IsCharged,
                 });
             }
 

@@ -440,8 +440,8 @@ namespace Hullbreach.Editor
             AddOverlayCanvas("SettingsCanvas", 20, out GameObject canvasRoot);
             Image dim = AddImage(canvasRoot.transform, "SettingsRoot", new Color(0.043f, 0.086f, 0.125f, 0.92f));
             Stretch(dim.rectTransform);
-            GameObject panel = AddPanel(dim.transform, "SettingsPanel", new Vector2(720f, 620f), BrandColors.Panel);
-            AddVerticalLayout(panel, 40, 12f);
+            GameObject panel = AddPanel(dim.transform, "SettingsPanel", new Vector2(720f, 704f), BrandColors.Panel);
+            AddVerticalLayout(panel, 40, 7f);
             AddSectionTitle(panel.transform, "SETTINGS");
             Slider master = AddSliderRow(panel.transform, "Master", "Master volume", out TMP_Text masterValue);
             Slider music = AddSliderRow(panel.transform, "Music", "Music volume", out TMP_Text musicValue);

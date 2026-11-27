@@ -45,7 +45,7 @@ namespace Hullbreach.Bots
                 if (!ship.Grid.TryGet(key, out Block fin)) continue;
                 float2 perp = Facing.Perpendicular(fin.Modifiers);
                 float2 r = BlockGrid.CenterOf(key) - com;
-                torque += math.abs(r.x * perp.y - r.y * perp.x) * ship.FinForce;
+                torque += math.abs(r.x * perp.y - r.y * perp.x) * ship.EffectiveFinForce;
             }
             float ang = inertia > 0f ? torque / inertia : 0f;
 
@@ -61,7 +61,7 @@ namespace Hullbreach.Bots
             foreach (var kv in ship.Grid.All)
                 radius = math.max(radius, math.length(BlockGrid.CenterOf(kv.Key) - com) + 0.5f);
 
-            float turnRate = ship.Tuning.AssistEnabled && inertia > 0f ? ship.Tuning.MaxRateFor(inertia) : 0f;
+            float turnRate = ship.Tuning.AssistEnabled && inertia > 0f ? ship.AssistedTurnRate : 0f;
             return new ShipCapabilities(fwd, retro, ang, aim, hasCannon, radius, turnRate);
         }
     }

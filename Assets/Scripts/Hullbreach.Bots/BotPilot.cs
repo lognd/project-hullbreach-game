@@ -579,7 +579,7 @@ namespace Hullbreach.Bots
 
         public float LastErr, LastSteer;
         const float AssistGain = 6f;
-        const float AssistSign = 1f;
+        const float AssistSign = -1f;
 
         ShipInput Control(BotObservation obs)
         {

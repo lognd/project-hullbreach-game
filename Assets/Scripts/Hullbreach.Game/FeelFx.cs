@@ -2,18 +2,20 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 using Hullbreach.Hud;
+using Hullbreach.Ship;
 
 namespace Hullbreach.Game
 {
     // The game-feel layer: impact flash + sparks, floating damage numbers, camera shake, shot trails,
-    // muzzle flash, core-damage warning, and procedurally synthesised sound. Everything is pooled and
-    // cheap, created on first use (no scene wiring), and each family is switched by GameSettings
+    // muzzle flash, core-damage warning, and procedurally synthesised sound. Each family is switched by GameSettings
     // (ScreenShake, HitEffects, SoundEffects; plus the master/effects volumes).
     // frob:doc docs/design/ui-port.md#feel-layer
     public sealed class FeelFx : MonoBehaviour
     {
         const int MaxFx = 96;
         const int AudioVoices = 8;
+        const float MaxShakeTrauma = 0.48f;
+        const float ChargeAudioStart = 0.12f;
 
         static FeelFx _inst;
         static FeelFx I
@@ -43,19 +45,27 @@ namespace Hullbreach.Game
             var f = I; if (f != null) f.DoImpact(pos, dir, damage, onPlayer);
         }
 
-        public static void Muzzle(Vector2 pos, Vector2 dir, Vector2 carrierVelocity)
+        public static void Muzzle(Vector2 pos, Vector2 dir)
         {
             var f = I; if (f != null) f.DoMuzzle(pos, dir);
         }
 
-        public static void AttachTrail(GameObject projectile, float radius)
+        public static void AttachTrail(GameObject projectile, float radius, bool charged = false)
         {
-            var f = I; if (f != null) f.DoTrail(projectile, radius);
+            var f = I; if (f != null) f.DoTrail(projectile, radius, charged);
+        }
+
+        public static void ReportCharge(float progress)
+        {
+            var f = progress > 0f ? I : _inst;
+            if (f != null) f.UpdateChargeAudio(progress);
         }
 
         public static void AddShake(float trauma)
         {
-            var f = I; if (f != null && f._s.ScreenShake) f._trauma = FeelModel.AddTrauma(f._trauma, trauma);
+            var f = I;
+            if (f != null && f._s.ScreenShake)
+                f._trauma = Mathf.Min(MaxShakeTrauma, FeelModel.AddTrauma(f._trauma, trauma));
         }
 
         public static void UndoShake(Transform cam)
@@ -94,7 +104,7 @@ namespace Hullbreach.Game
         // Core-hit alarm (low = the quieter, lower repeat used while the core stays low).
         public static void PlayCoreAlarm(bool low)
         {
-            var f = I; if (f != null) f.Play(f._alarm, low ? 0.3f : 0.5f, low ? 0.8f : 1f);
+            var f = I; if (f != null) f.PlayDamageAlarm(low);
         }
 
         // Short beep for the planet warning; `urgency` 0..1 raises the pitch.
@@ -132,8 +142,11 @@ namespace Hullbreach.Game
 
         AudioSource[] _voices; int _nextVoice;
         AudioSource _thrust; float _thrustVol;
+        AudioSource _chargeAudio;
+        bool _chargeActive;
         AudioClip _cannon, _hit, _beep, _alarm, _click, _thrustClip;
-        float _lastHitSfx, _lastCannonSfx, _lastAlarm;
+        float _nextHitSfx, _nextImpactFx, _nextAlarm, _nextCoreFlash;
+        GameObject _muzzlePrefab;
 
         Image _flash; float _flashAlpha;
 
@@ -155,6 +168,7 @@ namespace Hullbreach.Game
                 _voices[i] = a;
             }
             if (_s.SoundEffects) BuildAudio();
+            _muzzlePrefab = Resources.Load<GameObject>("MuzzleFlash");
             BuildFlashOverlay();
         }
 
@@ -175,6 +189,10 @@ namespace Hullbreach.Game
             _thrustClip = Clip("fx_thrust", ProceduralAudio.ThrusterLoop());
             _thrust = gameObject.AddComponent<AudioSource>();
             _thrust.clip = _thrustClip; _thrust.loop = true; _thrust.spatialBlend = 0f; _thrust.volume = 0f; _thrust.playOnAwake = false;
+            _chargeAudio = gameObject.AddComponent<AudioSource>();
+            _chargeAudio.playOnAwake = false;
+            _chargeAudio.spatialBlend = 0f;
+            _chargeAudio.clip = Clip("fx_charge", ProceduralAudio.Charge(ShipBody.ChargeSeconds * (1f - ChargeAudioStart)));
         }
 
         void BuildFlashOverlay()
@@ -221,14 +239,22 @@ namespace Hullbreach.Game
         void OnPlayerDamaged(Vector2 point, byte damage, bool core)
         {
             if (!core) return;
-            // Core under attack: red flash, alarm and a hard shake, whatever the hit's size.
-            _flashAlpha = _s.HitEffects ? 0.45f : 0f;
-            AddShake(0.5f);
-            if (Time.unscaledTime - _lastAlarm > 0.8f)
+            float now = Time.unscaledTime;
+            if (now >= _nextCoreFlash)
             {
-                _lastAlarm = Time.unscaledTime;
-                Play(_alarm, 0.5f, 1f);
+                _nextCoreFlash = now + 0.3f;
+                _flashAlpha = _s.HitEffects ? 0.16f : 0f;
+                AddShake(0.18f);
             }
+            PlayDamageAlarm(false);
+        }
+
+        void PlayDamageAlarm(bool low)
+        {
+            float now = Time.unscaledTime;
+            if (now < _nextAlarm) return;
+            _nextAlarm = now + 0.8f;
+            Play(_alarm, low ? 0.16f : 0.24f, low ? 0.8f : 1f);
         }
 
         // ---- pooled sprite/text effects ----
@@ -269,9 +295,17 @@ namespace Hullbreach.Game
 
         void DoImpact(Vector2 pos, Vector2 dir, float damage, bool onPlayer)
         {
-            float trauma = FeelModel.TraumaForDamage(damage) * (onPlayer ? 1f : 0.45f);
+            float now = Time.unscaledTime;
+            if (now >= _nextHitSfx)
+            {
+                _nextHitSfx = now + 0.2f;
+                Play(_hit, onPlayer ? 0.25f : 0.18f, Random.Range(0.9f, 1.1f));
+            }
+
+            if (now < _nextImpactFx) return;
+            _nextImpactFx = now + 0.1f;
+            float trauma = FeelModel.TraumaForDamage(damage) * (onPlayer ? 0.55f : 0.25f);
             AddShake(trauma);
-            Play(_hit, onPlayer ? 0.75f : 0.5f, Random.Range(0.9f, 1.1f));
 
             if (!_s.HitEffects) return;
 
@@ -279,11 +313,11 @@ namespace Hullbreach.Game
             var t = GetSprite();
             t.position = pos; t.localScale = Vector3.one * 0.5f; t.rotation = Quaternion.identity;
             var sr = t.GetComponent<SpriteRenderer>(); sr.color = new Color(1f, 0.95f, 0.7f, 1f);
-            if (!Spawn(new Fx { T = t, Sr = sr, Life = 0.16f, Scale0 = 0.6f, Scale1 = 2.6f, Color = new Color(1f, 0.85f, 0.45f, 1f), Alive = true }))
+            if (!Spawn(new Fx { T = t, Sr = sr, Life = 0.12f, Scale0 = 0.5f, Scale1 = 1.45f, Color = new Color(1f, 0.85f, 0.45f, 1f), Alive = true }))
             { t.gameObject.SetActive(false); _freeSprites.Push(t); }
 
             // Sparks thrown back against the shot.
-            int n = 6 + (int)Mathf.Min(8f, damage * 0.2f);
+            int n = 3 + (int)Mathf.Min(4f, damage * 0.12f);
             Vector2 back = -dir.normalized;
             for (int i = 0; i < n; i++)
             {
@@ -321,15 +355,12 @@ namespace Hullbreach.Game
         {
             Play(_cannon, 0.5f, Random.Range(0.95f, 1.05f));
             if (_player != null) AddShake(0.04f); // a tiny kick, felt more than seen
-            if (!_s.HitEffects) return;
-            var t = GetSprite();
-            t.position = pos + dir * 0.4f; t.localScale = Vector3.one * 0.5f;
-            var sr = t.GetComponent<SpriteRenderer>(); sr.color = new Color(1f, 0.9f, 0.5f, 1f);
-            if (!Spawn(new Fx { T = t, Sr = sr, Life = 0.07f, Scale0 = 0.5f, Scale1 = 1.2f, Color = new Color(1f, 0.9f, 0.5f, 1f), Alive = true }))
-            { t.gameObject.SetActive(false); _freeSprites.Push(t); }
+            if (!_s.HitEffects || _muzzlePrefab == null) return;
+            float angle = Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg;
+            Instantiate(_muzzlePrefab, pos, Quaternion.Euler(0f, 0f, angle), transform);
         }
 
-        void DoTrail(GameObject projectile, float radius)
+        void DoTrail(GameObject projectile, float radius, bool charged)
         {
             if (!_s.HitEffects) return;
             var tr = projectile.GetComponent<TrailRenderer>();
@@ -339,8 +370,8 @@ namespace Hullbreach.Game
             tr.endWidth = 0f;
             tr.minVertexDistance = 0.15f;
             tr.sharedMaterial = TrailMaterial();
-            tr.startColor = new Color(1f, 0.85f, 0.3f, 0.9f);
-            tr.endColor = new Color(1f, 0.4f, 0.1f, 0f);
+            tr.startColor = charged ? new Color(0.45f, 1f, 1f, 0.9f) : new Color(1f, 0.85f, 0.3f, 0.9f);
+            tr.endColor = charged ? new Color(0.15f, 0.65f, 1f, 0f) : new Color(1f, 0.4f, 0.1f, 0f);
             tr.sortingOrder = 40;
             tr.alignment = LineAlignment.View;
         }
@@ -421,6 +452,20 @@ namespace Hullbreach.Game
                 _nextBeep = Time.unscaledTime + interval;
                 Play(_beep, 0.4f, _stormSigned < 0f ? 1.15f : 1f);
             }
+        }
+
+        void UpdateChargeAudio(float progress)
+        {
+            if (_chargeAudio == null) return;
+            float gain = _s.SoundEffects && _s.ChargeSound
+                ? FeelModel.Volume(_s.MasterVolume, _s.EffectsVolume, 0.14f)
+                : 0f;
+            bool active = progress > ChargeAudioStart && gain > 0f;
+            _chargeAudio.volume = gain;
+            if (active == _chargeActive) return;
+            _chargeActive = active;
+            if (active) _chargeAudio.Play();
+            else _chargeAudio.Stop();
         }
     }
 }

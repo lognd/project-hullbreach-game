@@ -47,6 +47,8 @@ namespace Hullbreach.Game
 
         // frob:doc docs/reference/hullbreach-game.md#legacydemoinput
         public bool FirePressed => Input.GetKeyDown(KeyCode.Space) || Input.GetButtonDown("Fire1");
+        public bool FireHeld => Input.GetKey(KeyCode.Space) || Input.GetButton("Fire1");
+        public bool FireReleased => !FireHeld && (Input.GetKeyUp(KeyCode.Space) || Input.GetButtonUp("Fire1"));
 
         // frob:doc docs/reference/hullbreach-game.md#legacydemoinput
         public bool TogglePressed => Input.GetKeyDown(KeyCode.Tab);

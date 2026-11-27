@@ -165,6 +165,20 @@ namespace Hullbreach.Hud
             Normalize(s, 0.7f); return s;
         }
 
+        public static float[] Charge(float seconds)
+        {
+            var samples = Make(seconds);
+            float phase = 0f;
+            for (int i = 0; i < samples.Length; i++)
+            {
+                float u = i / (float)samples.Length;
+                phase += 2f * (float)Math.PI * (220f + 440f * u * u) / SampleRate;
+                float envelope = Math.Min(1f, u * 12f) * Math.Min(1f, (1f - u) * 16f);
+                samples[i] = envelope * (float)Math.Sin(phase);
+            }
+            return samples;
+        }
+
         // Storm warning: one clean beep.
         public static float[] StormBeep()
         {

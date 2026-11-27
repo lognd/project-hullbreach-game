@@ -197,10 +197,7 @@ namespace Hullbreach.NetCode.Entities
 
                         visual.transform.SetParent(transform, false);
 
-                        var spriteRenderer =
-                            visual.AddComponent<SpriteRenderer>();
-
-                        spriteRenderer.color = Color.yellow;
+                        visual.AddComponent<SpriteRenderer>();
 
                         _projectileVisuals[pair.Key] = visual;
                     }
@@ -222,7 +219,7 @@ namespace Hullbreach.NetCode.Entities
                         visual.GetComponent<SpriteRenderer>();
 
                     renderer.sprite = projectileSprite != null ? projectileSprite : FallbackSprite();
-                    renderer.color = Color.yellow;
+                    renderer.color = Hullbreach.Game.Projectile.Tint(projectile.IsCharged);
                 }
             }
 

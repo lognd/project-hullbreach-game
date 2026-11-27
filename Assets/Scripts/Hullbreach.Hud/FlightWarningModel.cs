@@ -8,7 +8,7 @@ namespace Hullbreach.Hud
     // frob:doc docs/design/ui-port.md#feel-layer
     public static class FlightWarningModel
     {
-        public const string ControlsHint = "W/S thrust   A/D steer   Space fire   Shift: assist off   M: map";
+        public const string ControlsHint = "W/S thrust   A/D steer   Space: tap fire, hold charge   Shift assist off   M map";
 
         // Empty when nothing needs saying.
         public static string Text(int severity, bool mustBrake, bool heating, float timeToImpact)

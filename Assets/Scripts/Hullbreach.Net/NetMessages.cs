@@ -69,6 +69,8 @@ namespace Hullbreach.Net
         // Hold-to-disable flight assist.
         // frob:doc docs/reference/hullbreach-net.md#inputmessage
         public const byte AssistOffBit = 0x04;
+        public const byte FireHeldBit = 0x08;
+        public const byte FireReleasedBit = 0x10;
 
         // frob:doc docs/reference/hullbreach-net.md#inputmessage
         public InputMessage(ushort netId, uint tick, sbyte thrustAxis, sbyte steer, byte flags)
@@ -101,6 +103,8 @@ namespace Hullbreach.Net
 
         // frob:doc docs/reference/hullbreach-net.md#inputmessage
         public bool FirePressed => (Flags & FireBit) != 0;
+        public bool FireHeld => (Flags & FireHeldBit) != 0;
+        public bool FireReleased => (Flags & FireReleasedBit) != 0;
 
         public bool BuildMode => (Flags & BuildModeBit) != 0;
 

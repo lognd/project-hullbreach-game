@@ -57,9 +57,15 @@ namespace Hullbreach.Hud.Tests
         public void FeelToggles_DefaultOn_AndRoundTrip()
         {
             var d = new GameSettings();
-            Assert.IsTrue(d.ScreenShake && d.HitEffects && d.SoundEffects);
-            var back = GameSettings.Parse(new GameSettings { ScreenShake = false, HitEffects = false, SoundEffects = false }.Serialize());
-            Assert.IsFalse(back.ScreenShake || back.HitEffects || back.SoundEffects);
+            Assert.IsTrue(d.ScreenShake && d.HitEffects && d.SoundEffects && d.ChargeSound);
+            var back = GameSettings.Parse(new GameSettings
+            {
+                ScreenShake = false,
+                HitEffects = false,
+                SoundEffects = false,
+                ChargeSound = false,
+            }.Serialize());
+            Assert.IsFalse(back.ScreenShake || back.HitEffects || back.SoundEffects || back.ChargeSound);
             Assert.IsTrue(GameSettings.Parse("master=1").ScreenShake); // old files keep the defaults
         }
 

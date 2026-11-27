@@ -96,6 +96,7 @@ namespace Hullbreach.Game
         // Latched input, written in Update and consumed in FixedUpdate.
         float thrustAxis;
         bool fireLatched;
+        bool fireHeld, fireReleaseLatched;
         float steerAxis;
 
         void Awake()
@@ -147,11 +148,14 @@ namespace Hullbreach.Game
             thrustAxis = 0f;
             steerAxis = 0f;
             fireLatched = false;
+            fireHeld = fireReleaseLatched = false;
+            ship?.CancelCharge();
         }
 
         void Update()
         {
-            if (!InputEnabled)
+            var input = InputSource ?? LegacyDemoInput.Instance;
+            if (!InputEnabled || (input is LegacyDemoInput && !Application.isFocused))
             {
                 // Do not let a stale latched fire from before the ship was
                 // frozen carry over into the next time it flies.
@@ -159,13 +163,16 @@ namespace Hullbreach.Game
                 return;
             }
 
-            var input = InputSource ?? LegacyDemoInput.Instance;
-
             // Level-triggered axes can be read straight through; EDGE-
             // triggered input must be latched or FixedUpdate will miss it.
             thrustAxis = input.ThrustAxis;
             steerAxis = input.Steer;
-            if (input.FirePressed) fireLatched = true;
+            if (input is LegacyDemoInput keyboard)
+            {
+                fireReleaseLatched |= keyboard.FireReleased && (fireHeld || keyboard.FirePressed);
+                fireHeld = keyboard.FireHeld;
+            }
+            else if (input.FirePressed) fireLatched = true;
         }
 
         void FixedUpdate()
@@ -180,8 +187,10 @@ namespace Hullbreach.Game
 
             // Holding left shift turns flight assist off (raw fin physics); same key as online.
             bool assistOff = InputEnabled && Input.GetKey(KeyCode.LeftShift);
-            var input = InputEnabled ? new ShipInput(thrustAxis, steerAxis, fireLatched, assistOff) : new ShipInput(0f, 0f, false);
-            fireLatched = false;   // consume exactly once
+            var input = InputEnabled
+                ? new ShipInput(thrustAxis, steerAxis, fireLatched, assistOff, fireHeld, fireReleaseLatched)
+                : default;
+            fireLatched = fireReleaseLatched = false;
 
             ship.Step(input, Time.fixedDeltaTime);
 

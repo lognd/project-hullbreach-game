@@ -33,6 +33,11 @@ namespace Hullbreach.NetCode.Entities
         [GhostField(Quantization = 1000)] public float2 Velocity;
         [GhostField(Quantization = 1000)] public float AngularVelocity;
         [GhostField(Quantization = 1000)] public float Radius;
+        [GhostField(Quantization = 1000)] public float2 MuzzleOrigin;
+        [GhostField(Quantization = 1000)] public float2 MuzzleDirection;
+        [GhostField] public uint SpawnTick;
+        [GhostField] public bool IsCharged;
+        [GhostField(Quantization = 100)] public float ChargeFraction;
     }
 
     /// <summary>Singleton baked from the gameplay SubScene so both worlds know the ghost prefab.</summary>

@@ -20,18 +20,28 @@ namespace Hullbreach.NetCode.Entities
             public readonly float2 Position;
             public readonly float2 Velocity;
             public readonly float Radius;
+            public readonly float2 MuzzleOrigin;
+            public readonly float2 MuzzleDirection;
+            public readonly bool RecentlySpawned;
+            public readonly bool IsCharged;
 
-            public ProjectileVisual(ushort ownerNetId, float2 position, float2 velocity, float radius)
+            public ProjectileVisual(ushort ownerNetId, float2 position, float2 velocity, float radius,
+                                    float2 muzzleOrigin, float2 muzzleDirection, bool recentlySpawned, bool isCharged)
             {
                 OwnerNetId = ownerNetId;
                 Position = position;
                 Velocity = velocity;
                 Radius = radius;
+                MuzzleOrigin = muzzleOrigin;
+                MuzzleDirection = muzzleDirection;
+                RecentlySpawned = recentlySpawned;
+                IsCharged = isCharged;
             }
         }
 
         public static ClientReplica Replica { get; internal set; }
         public static ushort LocalNetworkId { get; internal set; }
+        public static float LocalChargeFraction { get; internal set; }
         /// <summary>ShipSkins id per ship (net id), from the ghost stream; absent means the default look.</summary>
         public static readonly Dictionary<ushort, byte> ShipSkinIds = new Dictionary<ushort, byte>();
         public static IReadOnlyDictionary<uint, ProjectileVisual> Projectiles { get; internal set; }
@@ -140,6 +150,7 @@ namespace Hullbreach.NetCode.Entities
             {
                 HullbreachNetCodeClient.Replica = null;
                 HullbreachNetCodeClient.LocalNetworkId = 0;
+                HullbreachNetCodeClient.LocalChargeFraction = 0f;
                 HullbreachNetCodeClient.ShipSkinIds.Clear();
                 HullbreachNetCodeClient.Projectiles = null;
             }
@@ -166,6 +177,7 @@ namespace Hullbreach.NetCode.Entities
                         _lastMatchStatus = null;
                     }
                     HullbreachNetCodeClient.LocalNetworkId = 0;
+                    HullbreachNetCodeClient.LocalChargeFraction = 0f;
                 }
                 return;
             }
@@ -191,16 +203,17 @@ namespace Hullbreach.NetCode.Entities
 
             _clientTick++;
             bool building = HullbreachNetworkGameplayController.IsBuildMode;
-            // Unfocused windows send neutral input so no key is stuck; fire is an edge, as offline.
+            // Unfocused windows send neutral input so no key is stuck.
             // frob:ticket 01M6WV815GYEJ58MTM4HSS4Z6K
             bool live = !building && Application.isFocused;
-            ShipInput shaped = live && HullbreachNetCodeClient.ScriptedInput.HasValue
+            bool fireReleased = HullbreachNetworkGameplayController.ConsumeFireRelease();
+            bool scripted = live && HullbreachNetCodeClient.ScriptedInput.HasValue;
+            ShipInput shaped = scripted
                 ? HullbreachNetCodeClient.ScriptedInput.Value
                 : live
                 ? ShipInputShaper.Shape(
                     Input.GetAxisRaw("Vertical"),
-                    Input.GetAxisRaw("Horizontal"),
-                    Input.GetKeyDown(KeyCode.Space) || Input.GetMouseButtonDown(0))
+                    Input.GetAxisRaw("Horizontal"), false)
                 : new ShipInput(0f, 0f, false);
             InputMessage basicInput = ClientReplica.BuildInput(
                 (ushort)networkId.Value,
@@ -210,6 +223,10 @@ namespace Hullbreach.NetCode.Entities
                 shaped.FirePressed,
                 live && Input.GetKey(KeyCode.LeftShift));
             byte flags = basicInput.Flags;
+            if (live && (scripted ? shaped.FireHeld : HullbreachNetworkGameplayController.FireHeld))
+                flags |= InputMessage.FireHeldBit;
+            if (live && (scripted ? shaped.FireReleased : fireReleased))
+                flags |= InputMessage.FireReleasedBit;
             if (building) flags |= InputMessage.BuildModeBit;
             InputMessage input = new InputMessage(basicInput.NetId, basicInput.Tick,
                 basicInput.ThrustAxis, basicInput.Steer, flags);
@@ -251,6 +268,7 @@ namespace Hullbreach.NetCode.Entities
             if (World.IsThinClient()) return;
 
             using var poses = _ghostQuery.ToComponentDataArray<HullbreachGhostPose>(Allocator.Temp);
+            HullbreachNetCodeClient.LocalChargeFraction = 0f;
             var liveProjectiles = new HashSet<uint>();
             for (int i = 0; i < poses.Length; i++)
             {
@@ -258,6 +276,8 @@ namespace Hullbreach.NetCode.Entities
                 if (pose.Kind == (byte)HullbreachGhostKind.Ship)
                 {
                     _replica.ObserveSimulationTick(pose.SimTick);
+                    if (pose.NetId == HullbreachNetCodeClient.LocalNetworkId)
+                        HullbreachNetCodeClient.LocalChargeFraction = pose.ChargeFraction;
                     HullbreachNetCodeClient.ShipSkinIds[pose.NetId] = pose.Skin;
                     _replica.ApplyGhostPose(pose.NetId, pose.Position, pose.Rotation,
                         pose.Velocity, pose.AngularVelocity, _clientTick);
@@ -266,7 +286,9 @@ namespace Hullbreach.NetCode.Entities
                 {
                     liveProjectiles.Add(pose.SimulationId);
                     _projectiles[pose.SimulationId] = new HullbreachNetCodeClient.ProjectileVisual(
-                        pose.NetId, pose.Position, pose.Velocity, pose.Radius);
+                        pose.NetId, pose.Position, pose.Velocity, pose.Radius, pose.MuzzleOrigin, pose.MuzzleDirection,
+                        pose.SimTick - pose.SpawnTick <= HullbreachNetCodeConstants.SimulationTickRate / 4,
+                        pose.IsCharged);
                 }
             }
 

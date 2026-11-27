@@ -255,6 +255,7 @@ namespace Hullbreach.Net
             public bool IsBuilding;
             public bool HasInput;
             public bool PendingFire;
+            public bool PendingFireRelease;
             // Block damage at the start of this tick step; see SnapshotDamage.
             public readonly Dictionary<int, byte> DamageBeforeStep = new Dictionary<int, byte>();
             public uint NextBuildTick;
@@ -321,6 +322,9 @@ namespace Hullbreach.Net
             public float2 Velocity;
             public ProjectileSpec Spec;
             public float LifeRemaining;
+            public float2 MuzzleOrigin;
+            public float2 MuzzleDirection;
+            public uint SpawnTick;
         }
 
         readonly List<ProjectileBody> _projectiles = new List<ProjectileBody>();
@@ -333,14 +337,23 @@ namespace Hullbreach.Net
             public readonly float2 Position;
             public readonly float2 Velocity;
             public readonly float Radius;
+            public readonly float2 MuzzleOrigin;
+            public readonly float2 MuzzleDirection;
+            public readonly uint SpawnTick;
+            public readonly bool IsCharged;
 
-            public ProjectileSnapshot(uint id, int ownerPeer, float2 position, float2 velocity, float radius)
+            public ProjectileSnapshot(uint id, int ownerPeer, float2 position, float2 velocity, float radius,
+                                      float2 muzzleOrigin, float2 muzzleDirection, uint spawnTick, bool isCharged)
             {
                 Id = id;
                 OwnerPeer = ownerPeer;
                 Position = position;
                 Velocity = velocity;
                 Radius = radius;
+                MuzzleOrigin = muzzleOrigin;
+                MuzzleDirection = muzzleDirection;
+                SpawnTick = spawnTick;
+                IsCharged = isCharged;
             }
         }
 
@@ -372,7 +385,8 @@ namespace Hullbreach.Net
             {
                 var result = new List<ProjectileSnapshot>(_projectiles.Count);
                 foreach (var p in _projectiles)
-                    result.Add(new ProjectileSnapshot(p.Id, p.OwnerPeer, p.Position, p.Velocity, p.Spec.Radius));
+                    result.Add(new ProjectileSnapshot(p.Id, p.OwnerPeer, p.Position, p.Velocity, p.Spec.Radius,
+                        p.MuzzleOrigin, p.MuzzleDirection, p.SpawnTick, p.Spec.IsCharged));
                 return result;
             }
         }
@@ -759,6 +773,8 @@ namespace Hullbreach.Net
             state.HasInput = false;
             state.LatestInput = default;
             state.PendingFire = false;
+            state.PendingFireRelease = false;
+            state.Ship.CancelCharge();
             state.IsBuilding = false;
             state.SecondsSinceInput = 0f;
             _ticketed.Remove(peer);
@@ -897,12 +913,14 @@ namespace Hullbreach.Net
             if (!_peers.TryGetValue(peer, out var state)) return;
             // An older tick is honest reordering or lag, never a trust event.
             if (state.HasInput && unchecked((int)(input.Tick - state.LatestInput.Tick)) < 0) return;
-            if ((input.Flags & ~(InputMessage.FireBit | InputMessage.BuildModeBit | InputMessage.AssistOffBit)) != 0)
+            if ((input.Flags & ~(InputMessage.FireBit | InputMessage.BuildModeBit | InputMessage.AssistOffBit
+                | InputMessage.FireHeldBit | InputMessage.FireReleasedBit)) != 0)
                 Distrust(peer, state, TrustEventKind.ReservedInputBits);
             state.LatestInput = input;
             state.HasInput = true;
             state.IsBuilding = input.BuildMode;
             state.PendingFire |= input.FirePressed;
+            state.PendingFireRelease |= input.FireReleased;
             state.SecondsSinceInput = 0f;
         }
 
@@ -921,6 +939,8 @@ namespace Hullbreach.Net
             var peerIds = new List<int>(_peers.Keys);
             peerIds.Sort();
 
+            bool weaponsEnabled = !RequireReady || (MatchIsRunning
+                && _tickIndex - _matchStartTick >= (uint)Math.Ceiling(ShotGraceSeconds * TickRate));
             foreach (int peer in peerIds)
             {
                 var state = _peers[peer];
@@ -930,10 +950,14 @@ namespace Hullbreach.Net
                 // Less trust, shorter hold: a flaky-but-honest peer keeps most of it, a distrusted one little.
                 bool held = state.HasInput && state.SecondsSinceInput <= InputHoldSeconds * (0.2f + 0.8f * state.Trust.Value);
                 var input = held
-                    ? new ShipInput(state.LatestInput.ThrustAxisFloat, state.LatestInput.SteerFloat, state.PendingFire, state.LatestInput.AssistOff)
+                    ? new ShipInput(state.LatestInput.ThrustAxisFloat, state.LatestInput.SteerFloat,
+                        weaponsEnabled && state.PendingFire, state.LatestInput.AssistOff,
+                        weaponsEnabled && state.LatestInput.FireHeld, weaponsEnabled && state.PendingFireRelease)
                     : new ShipInput(0f, 0f, false);
                 state.PendingFire = false;
+                state.PendingFireRelease = false;
 
+                if (!held || state.IsBuilding || !weaponsEnabled) state.Ship.CancelCharge();
                 if (state.IsBuilding) continue;
 
                 SnapshotDamage(state);
@@ -1140,11 +1164,7 @@ namespace Hullbreach.Net
 
         void DrainShots(int peer, ShipBody ship)
         {
-            // frob:ticket 01M7FJ5NMTNP6BJQP8QBW5HVNJ
-            // With a ready-up gate the build phase lasts until both sides are ready: a ship that has readied and is
-            // already flying (or a bot) must not be able to shoot a peer who is still building.
-            bool grace = RequireReady && (!MatchIsRunning || _tickIndex < _matchStartTick + (uint)System.Math.Ceiling(ShotGraceSeconds * TickRate));
-            if (!grace) foreach (var shot in ship.PendingShots) SpawnProjectile(peer, ship, shot);
+            foreach (var shot in ship.PendingShots) SpawnProjectile(peer, ship, shot);
             ship.PendingShots.Clear();
         }
 
@@ -1160,6 +1180,9 @@ namespace Hullbreach.Net
                 Velocity = shot.WorldDirection * shot.Spec.Speed + ship.Velocity,
                 Spec = shot.Spec,
                 LifeRemaining = shot.Spec.LifetimeSeconds,
+                MuzzleOrigin = shot.WorldOrigin,
+                MuzzleDirection = shot.WorldDirection,
+                SpawnTick = _tickIndex,
             });
         }
 
@@ -1544,6 +1567,9 @@ namespace Hullbreach.Net
                     Velocity = shot.WorldDirection * shot.Spec.Speed,
                     Spec = shot.Spec,
                     LifeRemaining = shot.Spec.LifetimeSeconds,
+                    MuzzleOrigin = shot.WorldOrigin,
+                    MuzzleDirection = shot.WorldDirection,
+                    SpawnTick = _owner._tickIndex,
                 });
             }
 

@@ -101,6 +101,7 @@ namespace Hullbreach.Hud
 
         // frob:doc docs/design/ui-port.md#settings-screen
         public void SetSoundEffects(bool on) { Settings.SoundEffects = on; _log("Hullbreach settings: sound effects " + (on ? "on" : "off") + "."); Touch(); }
+        public void SetChargeSound(bool on) { Settings.ChargeSound = on; Touch(); }
 
         // Steps to the next (+1) or previous (-1) preset, wrapping; a custom size starts at the ends.
         // frob:doc docs/design/ui-port.md#settings-screen

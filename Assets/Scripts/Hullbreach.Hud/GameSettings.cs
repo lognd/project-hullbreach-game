@@ -42,6 +42,7 @@ namespace Hullbreach.Hud
         public bool ScreenShake { get; set; } = true;
         public bool HitEffects { get; set; } = true;
         public bool SoundEffects { get; set; } = true;
+        public bool ChargeSound { get; set; } = true;
 
         // Rejects sizes below MinResolution; returns whether the size was accepted.
         // frob:doc docs/design/ui-port.md#hullbreachhud-module-reference
@@ -67,7 +68,8 @@ namespace Hullbreach.Hud
                 + "colorblind=" + (ColorblindPalette ? "1" : "0") + "\n"
                 + "shake=" + (ScreenShake ? "1" : "0") + "\n"
                 + "hitfx=" + (HitEffects ? "1" : "0") + "\n"
-                + "sfx=" + (SoundEffects ? "1" : "0") + "\n";
+                + "sfx=" + (SoundEffects ? "1" : "0") + "\n"
+                + "chargeSound=" + (ChargeSound ? "1" : "0") + "\n";
         }
 
         // Unknown keys and unparsable values are skipped so older and newer builds share a file.
@@ -94,6 +96,7 @@ namespace Hullbreach.Hud
             if (seen.TryGetValue("shake", out v)) s.ScreenShake = v != "0";
             if (seen.TryGetValue("hitfx", out v)) s.HitEffects = v != "0";
             if (seen.TryGetValue("sfx", out v)) s.SoundEffects = v != "0";
+            if (seen.TryGetValue("chargeSound", out v)) s.ChargeSound = v != "0";
             return s;
         }
 

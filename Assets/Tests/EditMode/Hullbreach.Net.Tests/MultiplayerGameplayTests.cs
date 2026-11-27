@@ -75,6 +75,43 @@ namespace Hullbreach.Net.Tests
         }
 
         [Test]
+        public void HoldingFire_ChargesWithoutFiring_ThenReleaseIncreasesRecoil()
+        {
+            (float recoil, float radius, bool isCharged) FireAfter(int heldTicks)
+            {
+                var server = new ServerSimulation(new ServerOutbox()) { TickRate = 50f };
+                server.Join(1, Ship(Core(), new SnapshotBlock(0, 1, BlockTypes.Cannon, 0, 0)));
+                var ship = server.Ships[1];
+                ship.Position = float2.zero;
+                for (uint tick = 1; tick <= heldTicks; tick++)
+                {
+                    server.SetInput(1, new InputMessage(1, tick, 0, 0, InputMessage.FireHeldBit));
+                    server.Tick();
+                }
+                Assert.IsEmpty(server.Projectiles);
+                server.SetInput(1, new InputMessage(1, (uint)heldTicks + 1, 0, 0, InputMessage.FireReleasedBit));
+                server.Tick();
+                Assert.AreEqual(1, server.Projectiles.Count);
+                var shot = server.Projectiles[0];
+                server.Tick();
+                Assert.AreEqual(shot.Position, server.Projectiles[0].MuzzleOrigin);
+                Assert.AreEqual(new float2(0f, 1f), shot.MuzzleDirection);
+                Assert.AreNotEqual(shot.Position, server.Projectiles[0].Position);
+                return (-ship.Velocity.y, shot.Radius, shot.IsCharged);
+            }
+
+            var tap = FireAfter(1);
+            var charged = FireAfter(36);
+            Assert.Greater(tap.recoil, 0f);
+            Assert.AreEqual(tap.recoil * 3f, charged.recoil, 0.001f);
+            Assert.Greater(charged.radius, tap.radius);
+            Assert.IsFalse(tap.isCharged);
+            Assert.IsTrue(charged.isCharged);
+            Assert.Greater(Hullbreach.Ship.ProjectileSpec.Default.Charged().Damage,
+                Hullbreach.Ship.ProjectileSpec.Default.Damage);
+        }
+
+        [Test]
         public void CannonProjectile_IgnoresOwner_AndDamagesOtherShip()
         {
             var outbox = new ServerOutbox();

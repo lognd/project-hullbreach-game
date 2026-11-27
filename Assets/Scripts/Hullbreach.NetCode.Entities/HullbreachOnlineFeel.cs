@@ -19,6 +19,7 @@ namespace Hullbreach.NetCode.Entities
         readonly HashSet<uint> _seenProjectiles = new HashSet<uint>();
         readonly List<uint> _scratch = new List<uint>();
         bool _hud;
+        float _nextCoreHitNotice;
 
         // Diagnostics for Play Mode checks: how many events and shots were turned into effects.
         public static int EventsHandled, ImpactsFired, MuzzlesFired;
@@ -42,14 +43,17 @@ namespace Hullbreach.NetCode.Entities
             var replica = HullbreachNetCodeClient.Replica;
             if (replica == null || !HullbreachNetworkGameplayController.Active || !HullbreachNetCodeClient.IsConnected)
             {
-                _damage.Clear(); _seenProjectiles.Clear(); _hud = false;
+                _damage.Clear(); _seenProjectiles.Clear(); _hud = false; _nextCoreHitNotice = 0f;
                 return;
             }
 
             if (!_hud)
             {
                 _hud = true;
-                FlightHudView.Ensure(() => HullbreachNetworkGameplayController.IsBuildMode ? null : LocalShip(), () => !HullbreachNetworkGameplayController.IsBuildMode && !Input.GetKey(KeyCode.LeftShift));
+                FlightHudView.Ensure(
+                    () => HullbreachNetworkGameplayController.IsBuildMode ? null : LocalShip(),
+                    () => !HullbreachNetworkGameplayController.IsBuildMode && !Input.GetKey(KeyCode.LeftShift),
+                    () => HullbreachNetCodeClient.LocalChargeFraction);
             }
 
             ushort local = HullbreachNetCodeClient.LocalNetworkId;
@@ -68,8 +72,11 @@ namespace Hullbreach.NetCode.Entities
                 {
                     case ReplicaEventKind.BlockDamaged:
                         ImpactsFired++;
-                        if (IsCore(replica, evt))
+                        if (IsCore(replica, evt) && Time.unscaledTime >= _nextCoreHitNotice)
+                        {
+                            _nextCoreHitNotice = Time.unscaledTime + 0.6f;
                             HullbreachMatchHudView.Feed.Push(mine ? "YOUR CORE HIT" : "ENEMY CORE HIT", mine ? Hullbreach.Hud.HudColor.WarningCriticalRed : Hullbreach.Hud.HudColor.ReverseGreen, Time.unscaledTime);
+                        }
                         FeelFx.Impact(pos, -dir, DamageDealt(replica, evt), mine);
                         break;
                     case ReplicaEventKind.BlockDestroyed:
@@ -77,7 +84,6 @@ namespace Hullbreach.NetCode.Entities
                         if (!HullbreachNetworkGameplayController.MatchRunning) break;
                         HullbreachMatchHudView.Feed.Push(mine ? "You lost a block" : "Enemy block destroyed", mine ? Hullbreach.Hud.HudColor.WarningStrainYellow : Hullbreach.Hud.HudColor.SteerWhite, Time.unscaledTime);
                         FeelFx.Impact(pos, -dir, 90f, mine);
-                        FeelFx.AddShake(mine ? 0.5f : 0.2f);
                         break;
                     case ReplicaEventKind.BlockPlaced:
                         if (mine) HullbreachTrialProbe.BlocksPlaced++;
@@ -100,12 +106,11 @@ namespace Hullbreach.NetCode.Entities
             {
                 if (!_seenProjectiles.Add(pair.Key)) continue;
                 var v = pair.Value;
-                var p = new Vector2(v.Position.x, v.Position.y);
-                var d = new Vector2(v.Velocity.x, v.Velocity.y);
-                // A shot already well away from its owner was fired before we looked; no flash for it.
-                if (replica.Ships.TryGetValue(v.OwnerNetId, out ShipBody shooter) &&
-                    (p - new Vector2(shooter.Position.x, shooter.Position.y)).magnitude < 8f)
-                { MuzzlesFired++; if (v.OwnerNetId == local) HullbreachTrialProbe.ShotsFired++; FeelFx.Muzzle(p, d, Vector2.zero); }
+                if (!v.RecentlySpawned) continue;
+                MuzzlesFired++;
+                if (v.OwnerNetId == local) HullbreachTrialProbe.ShotsFired++;
+                FeelFx.Muzzle(new Vector2(v.MuzzleOrigin.x, v.MuzzleOrigin.y),
+                    new Vector2(v.MuzzleDirection.x, v.MuzzleDirection.y));
             }
             if (_seenProjectiles.Count > 256)
             {

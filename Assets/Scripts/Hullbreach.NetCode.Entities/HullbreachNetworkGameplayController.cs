@@ -103,6 +103,20 @@ namespace Hullbreach.NetCode.Entities
 
         public static bool Active { get; private set; }
         public static bool IsBuildMode { get; private set; } = true;
+        internal static bool FireHeld { get; private set; }
+        static bool s_fireReleased;
+
+        internal static bool ConsumeFireRelease()
+        {
+            bool released = s_fireReleased;
+            s_fireReleased = false;
+            return released;
+        }
+
+        void OnApplicationFocus(bool focused)
+        {
+            if (!focused) FireHeld = s_fireReleased = false;
+        }
         public static byte SelectedTypeId { get; private set; } = BlockTypes.Hull;
         public static string BuildStatus { get; private set; } = "Select a block with 1-6";
 
@@ -257,6 +271,7 @@ namespace Hullbreach.NetCode.Entities
         void OnEnable()
         {
             Active = true;
+            FireHeld = s_fireReleased = false;
             IsBuildMode = true;
             Requests.Clear();
             if (gameplayCamera == null) gameplayCamera = Camera.main;
@@ -284,6 +299,7 @@ namespace Hullbreach.NetCode.Entities
         void OnDisable()
         {
             Active = false;
+            FireHeld = s_fireReleased = false;
             Requests.Clear();
             if (_hover != null) Destroy(_hover);
         }
@@ -306,11 +322,21 @@ namespace Hullbreach.NetCode.Entities
 
             if (!IsBuildMode)
             {
+                if (Application.isFocused && HullbreachNetCodeClient.IsConnected)
+                {
+                    bool wasHeld = FireHeld;
+                    FireHeld = Input.GetKey(KeyCode.Space) || Input.GetMouseButton(0);
+                    bool released = Input.GetKeyUp(KeyCode.Space) || Input.GetMouseButtonUp(0);
+                    bool pressed = Input.GetKeyDown(KeyCode.Space) || Input.GetMouseButtonDown(0);
+                    s_fireReleased |= !FireHeld && released && (wasHeld || pressed);
+                }
+                else FireHeld = s_fireReleased = false;
                 DrainServerVerdicts();
                 SetHoverVisible(false);
                 return;
             }
 
+            FireHeld = s_fireReleased = false;
             DrainServerVerdicts();
 
             // Keys 1-6 pick Hull, Armor, Thruster, Cannon, Fin, Retro (the key number is the block id; the core is not buildable).

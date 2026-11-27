@@ -116,6 +116,26 @@ namespace Hullbreach.Ship.Tests
         }
 
         [Test]
+        public void SteerRight_AssistAndFinsAgree_AndTheStarterTurnsFasterThanABareCore()
+        {
+            var starter = Starter(FlightTuning.Default());
+            var core = new ShipBody { Tuning = FlightTuning.Default() };
+            core.Grid.TryAdd(BlockKey.Pack(0, 0), new Block(BlockTypes.Core));
+            for (int i = 0; i < 100; i++)
+            {
+                var steerRight = new ShipInput(0f, 1f, false);
+                starter.Step(steerRight, Dt);
+                core.Step(steerRight, Dt);
+            }
+            Assert.Less(core.AngularVelocity, 0f);
+            Assert.Less(starter.AngularVelocity, core.AngularVelocity);
+
+            var manual = Starter(FlightTuning.Default());
+            manual.Step(new ShipInput(0f, 1f, false, assistOff: true), Dt);
+            Assert.Less(manual.AngularVelocity, 0f);
+        }
+
+        [Test]
         public void HeavierShips_TurnSlower_ButNeverBelowTheFloor()
         {
             var tuning = FlightTuning.Default();

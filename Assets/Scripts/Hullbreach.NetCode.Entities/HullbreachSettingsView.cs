@@ -31,7 +31,7 @@ namespace Hullbreach.NetCode.Entities
         [SerializeField] Button closeButton;
         [SerializeField] TMP_Text messageText;
 
-        Toggle _shakeToggle, _hitToggle, _sfxToggle;
+        Toggle _shakeToggle, _hitToggle, _sfxToggle, _chargeSoundToggle;
         SettingsScreenModel _model;
         bool _loading;
 
@@ -73,6 +73,7 @@ namespace Hullbreach.NetCode.Entities
             _shakeToggle = CloneToggle("Screen shake", 1, v => _model.SetShake(v));
             _hitToggle = CloneToggle("Hit effects", 2, v => _model.SetHitEffects(v));
             _sfxToggle = CloneToggle("Sound effects", 3, v => _model.SetSoundEffects(v));
+            _chargeSoundToggle = CloneToggle("Charge sound", 4, v => _model.SetChargeSound(v));
             applyButton.onClick.AddListener(Apply);
             closeButton.onClick.AddListener(Close);
             root.SetActive(false);
@@ -117,6 +118,7 @@ namespace Hullbreach.NetCode.Entities
             _shakeToggle.isOn = s.ScreenShake;
             _hitToggle.isOn = s.HitEffects;
             _sfxToggle.isOn = s.SoundEffects;
+            _chargeSoundToggle.isOn = s.ChargeSound;
             messageText.text = _model.Message;
             messageText.color = _model.IsError ? BrandColors.Orange : BrandColors.Ink;
             _loading = false;

@@ -39,6 +39,7 @@ namespace Hullbreach.Ship
         public float FinRampUpSeconds;
         // frob:doc docs/reference/hullbreach-ship.md#flighttuning
         public float FinRampDownSeconds;
+        public float FinForceScale;
         // Holding back kills velocity (never reverses it) at this multiple of the retro thrusters' own acceleration.
         // 0 disables the brake assist.
         // frob:doc docs/reference/hullbreach-ship.md#flighttuning
@@ -59,6 +60,7 @@ namespace Hullbreach.Ship
             GyroTorquePerMass = 4.5f, GyroErrorSaturation = 0.5f,
             ThrusterRampUpScale = 1f, ThrusterRampDownScale = 1f,
             FinRampUpSeconds = 0f, FinRampDownSeconds = 0f,
+            FinForceScale = 1f,
             BrakeGain = 0f, BrakeStopSpeed = 0.15f, FireBufferSeconds = 0f,
         };
 
@@ -68,10 +70,13 @@ namespace Hullbreach.Ship
         {
             FlightTuning t = Legacy();
             t.AssistEnabled = true;
-            t.ThrusterRampUpScale = 2.5f;          // level 0: 1.0 s -> 0.4 s to full
-            t.ThrusterRampDownScale = 5f / 3f;     // 1.5x slower off than on
-            t.FinRampUpSeconds = 0.15f;
-            t.FinRampDownSeconds = 0.10f;
+            t.GyroTorquePerMass = 6f;
+            t.GyroErrorSaturation = 0.25f;
+            t.ThrusterRampUpScale = 4f;
+            t.ThrusterRampDownScale = 3f;
+            t.FinRampUpSeconds = 0.06f;
+            t.FinRampDownSeconds = 0.05f;
+            t.FinForceScale = 1.6f;
             t.BrakeGain = 22f;
             t.FireBufferSeconds = 0.15f;
             return t;
@@ -86,6 +91,7 @@ namespace Hullbreach.Ship
             if (GyroTorquePerMass < 0f || GyroErrorSaturation <= 0f) return "gyro needs torque >= 0 and a positive saturation";
             if (ThrusterRampUpScale <= 0f || ThrusterRampDownScale <= 0f) return "ramp scales must be positive";
             if (FinRampUpSeconds < 0f || FinRampDownSeconds < 0f) return "fin ramp seconds cannot be negative";
+            if (FinForceScale < 0f) return "fin force scale cannot be negative";
             if (BrakeGain < 0f || BrakeStopSpeed < 0f) return "brake values cannot be negative";
             if (FireBufferSeconds < 0f || FireBufferSeconds > 0.5f) return "FireBufferSeconds must be within 0..0.5";
             return null;

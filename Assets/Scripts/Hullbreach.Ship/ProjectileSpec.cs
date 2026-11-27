@@ -78,12 +78,13 @@ namespace Hullbreach.Ship
         // Gravity well parameters; meaningful only when Kind == GravityWell.
         // frob:doc docs/reference/hullbreach-ship.md#projectilespec
         public readonly WellSpec Well;
+        public readonly bool IsCharged;
 
         // frob:doc docs/reference/hullbreach-ship.md#projectilespec
         public ProjectileSpec(float speed, float impulse, byte damage,
                                float lifetimeSeconds, float radius,
                                ProjectileKind kind = ProjectileKind.None,
-                               WellSpec well = default)
+                               WellSpec well = default, bool isCharged = false)
         {
             Speed = speed;
             Impulse = impulse;
@@ -92,6 +93,7 @@ namespace Hullbreach.Ship
             Radius = radius;
             Kind = kind;
             Well = well;
+            IsCharged = isCharged;
         }
 
         // Baseline cannon round; a reasonable default until the balance
@@ -106,6 +108,10 @@ namespace Hullbreach.Ship
         // frob:doc docs/reference/hullbreach-ship.md#projectilespec
         public ProjectileSpec WithGravityWell(WellSpec well)
             => new ProjectileSpec(Speed, Impulse, Damage, LifetimeSeconds, Radius,
-                                   ProjectileKind.GravityWell, well);
+                                   ProjectileKind.GravityWell, well, IsCharged);
+
+        public ProjectileSpec Charged()
+            => new ProjectileSpec(Speed, Impulse * 3f, (byte)System.Math.Min(255, Damage * 5 / 2),
+                                  LifetimeSeconds, Radius * 1.45f, Kind, Well, isCharged: true);
     }
 }

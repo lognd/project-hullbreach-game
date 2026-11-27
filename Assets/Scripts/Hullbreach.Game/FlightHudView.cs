@@ -12,6 +12,7 @@ namespace Hullbreach.Game
     {
         System.Func<Hullbreach.Ship.ShipBody> _body;
         System.Func<bool> _assistOn;
+        System.Func<float> _charge;
         TextMeshProUGUI _warn, _assist, _hint;
         Image _edge, _arrow;
         float _nextBeep;
@@ -24,14 +25,17 @@ namespace Hullbreach.Game
             if (v == null) v = new GameObject("FlightHud").AddComponent<FlightHudView>();
             v._body = () => ship != null ? ship.Ship : null;
             v._assistOn = () => ship != null && ship.Ship != null && ship.Ship.AssistActive;
+            v._charge = () => ship != null && ship.Ship != null && ship.Ship.WeaponKeys.Length > 0 ? ship.Ship.ChargeFraction : 0f;
         }
 
         // Online: the body is the replicated local ship; assist state comes from the input (Left Shift = off).
-        public static void Ensure(System.Func<Hullbreach.Ship.ShipBody> body, System.Func<bool> assistOn)
+        public static void Ensure(System.Func<Hullbreach.Ship.ShipBody> body, System.Func<bool> assistOn,
+                                  System.Func<float> charge = null)
         {
             var v = FindFirstObjectByType<FlightHudView>();
             if (v == null) v = new GameObject("FlightHud").AddComponent<FlightHudView>();
             v._body = body; v._assistOn = assistOn;
+            v._charge = charge;
         }
 
         void Awake()
@@ -91,6 +95,7 @@ namespace Hullbreach.Game
             // No ship to fly (the build phase, or between rounds): no flight controls hint either.
             if (ship == null)
             {
+                FeelFx.ReportCharge(0f);
                 _warn.text = _assist.text = _hint.text = string.Empty;
                 _edge.color = new Color(1f, 0.35f, 0.1f, 0f); _arrow.enabled = false;
                 return;
@@ -133,7 +138,13 @@ namespace Hullbreach.Game
             }
             bool on = _assistOn != null && _assistOn();
             _assist.text = FlightWarningModel.AssistText(on);
+            float charge = _charge?.Invoke() ?? 0f;
+            FeelFx.ReportCharge(charge);
+            if (charge > 0f)
+                _assist.text += charge >= 1f ? "    CHARGED — RELEASE TO FIRE" : $"    CHARGING {charge:P0}";
             _assist.color = on ? new Color(0.5f, 0.9f, 1f, 0.8f) : new Color(1f, 0.75f, 0.3f, 1f);
         }
+
+        void OnDisable() => FeelFx.ReportCharge(0f);
     }
 }

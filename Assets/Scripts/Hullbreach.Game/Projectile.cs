@@ -12,6 +12,8 @@ namespace Hullbreach.Game
     [RequireComponent(typeof(CircleCollider2D))]
     public sealed class Projectile : MonoBehaviour
     {
+        public static Color Tint(bool charged) => charged ? new Color(0.28f, 1f, 1f) : Color.yellow;
+
         ProjectileSpec _spec;
         ShipCollider _owner;
         float _deathTime;
@@ -35,10 +37,10 @@ namespace Hullbreach.Game
             var sr = GetComponent<SpriteRenderer>();
             if (sr == null) sr = gameObject.AddComponent<SpriteRenderer>();
             sr.sprite = ShipRenderer.MakeSprite();
-            sr.color = Color.yellow;
+            sr.color = Tint(spec.IsCharged);
             transform.localScale = new Vector3(spec.Radius * 2f, spec.Radius * 2f, 1f);
-            FeelFx.AttachTrail(gameObject, spec.Radius);
-            FeelFx.Muzzle(origin, direction, carrierVelocity);
+            FeelFx.AttachTrail(gameObject, spec.Radius, spec.IsCharged);
+            FeelFx.Muzzle(origin, direction);
 
             var body = GetComponent<Rigidbody2D>();
             body.gravityScale = 0f;

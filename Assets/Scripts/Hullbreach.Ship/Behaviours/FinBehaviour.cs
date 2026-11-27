@@ -19,11 +19,12 @@ namespace Hullbreach.Ship.Behaviours
             float2 com = ctx.Ship.Grid.Mass.CenterOfMass;
             float2 r = ctx.LocalCenter - com;
             float crossRPerp = r.x * perp.y - r.y * perp.x;
+            if (math.abs(crossRPerp) < 0.001f) return;
 
             // Steer +1 must yield clockwise (negative) torque, so the fin
             // pushes opposite to the lever-arm sign that would match steer.
             float2 direction = (crossRPerp >= 0f) != (updated >= 0f) ? perp : -perp;
-            float2 force = direction * math.abs(updated) * ctx.Ship.FinForce;
+            float2 force = direction * math.abs(updated) * ctx.Ship.EffectiveFinForce;
             ctx.AddForceLocal(force);
         }
     }

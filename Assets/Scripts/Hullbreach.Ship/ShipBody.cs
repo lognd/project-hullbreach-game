@@ -34,6 +34,7 @@ namespace Hullbreach.Ship
 
         // frob:doc docs/reference/hullbreach-ship.md#shipbody
         public float FinForce = 6f;
+        public float EffectiveFinForce => FinForce * (Tuning.FinForceScale > 0f ? Tuning.FinForceScale : 1f);
 
         // frob:doc docs/reference/hullbreach-ship.md#shipbody
         public float CannonCooldown = 0.35f;
@@ -79,6 +80,16 @@ namespace Hullbreach.Ship
         // Seconds left on a buffered fire press (a press during cooldown still fires when the cannon is ready).
         // frob:doc docs/reference/hullbreach-ship.md#shipbody
         public float FireBufferRemaining => _fireBuffer;
+        public const float ChargeSeconds = 0.65f;
+        float _chargeSeconds;
+        public float ChargeFraction => _chargeSeconds / ChargeSeconds;
+        internal bool ChargedVolley { get; private set; }
+        public void CancelCharge()
+        {
+            _chargeSeconds = 0f;
+            _fireBuffer = 0f;
+            ChargedVolley = false;
+        }
 
         // True while the gyro is holding or commanding the spin this tick.
         // frob:doc docs/reference/hullbreach-ship.md#shipbody
@@ -297,8 +308,13 @@ namespace Hullbreach.Ship
             TickPowerups(dt);
 
             // A fire press is remembered briefly so one that lands during cooldown still fires.
-            if (input.FirePressed) _fireBuffer = Tuning.FireBufferSeconds;
-            bool fireNow = input.FirePressed || _fireBuffer > 0f;
+            if (input.FireReleased) ChargedVolley = _chargeSeconds >= ChargeSeconds;
+            if (input.FireReleased || !input.FireHeld) _chargeSeconds = 0f;
+            if (input.FireHeld) _chargeSeconds = math.min(ChargeSeconds, _chargeSeconds + dt);
+            bool trigger = input.FirePressed || input.FireReleased;
+            if (input.FirePressed && !input.FireReleased) ChargedVolley = false;
+            if (trigger) _fireBuffer = Tuning.FireBufferSeconds;
+            bool fireNow = trigger || _fireBuffer > 0f;
             int shotsBefore = PendingShots.Count;
             ShipInput driven = new ShipInput(input.ThrustAxis, input.Steer, fireNow, input.AssistOff);
 
@@ -308,6 +324,7 @@ namespace Hullbreach.Ship
             StepBehaviours(WeaponKeys, driven, dt);
 
             _fireBuffer = PendingShots.Count > shotsBefore ? 0f : math.max(0f, _fireBuffer - dt);
+            if (_fireBuffer <= 0f) ChargedVolley = false;
 
             // After behaviours ramp their throttles, before anything reads
             // them, so readers see THIS tick's control state.
@@ -371,7 +388,7 @@ namespace Hullbreach.Ship
             AssistActive = Tuning.AssistEnabled && !input.AssistOff && inertia > 0f;
             if (!AssistActive) return;
 
-            float target = math.clamp(input.Steer, -1f, 1f) * Tuning.MaxRateFor(inertia);
+            float target = -math.clamp(input.Steer, -1f, 1f) * AssistedTurnRate;
             float predicted = AngularVelocity + _torqueAccum / inertia * dt;
             float error = target - predicted;
             if (error == 0f) return;
@@ -380,6 +397,15 @@ namespace Hullbreach.Ship
             float limit = math.abs(error) / dt;
             alpha = math.clamp(alpha, -limit, limit);
             _torqueAccum += alpha * inertia;
+        }
+
+        public float AssistedTurnRate
+        {
+            get
+            {
+                float rate = Tuning.MaxRateFor(Grid.Mass.InertiaAboutCenterOfMass);
+                return FinKeys.Length == 0 ? math.min(rate, 1.6f) : rate;
+            }
         }
 
         // Brake assist: while S is held, an extra deceleration against the velocity relative to the reference body.
@@ -913,20 +939,26 @@ namespace Hullbreach.Ship
         // frob:doc docs/reference/hullbreach-ship.md#shipinput
         public readonly float Steer;
 
-        // Edge, not level: true only the tick the button goes down.
+        // An immediate fire request from bots and scripted input.
         // frob:doc docs/reference/hullbreach-ship.md#shipinput
         public readonly bool FirePressed;
+        // Human input builds charge while held and commits the shot on release.
+        public readonly bool FireHeld;
+        public readonly bool FireReleased;
 
         // Hold-to-disable flight assist: true means raw fin physics, no gyro.
         // frob:doc docs/reference/hullbreach-ship.md#shipinput
         public readonly bool AssistOff;
 
         // frob:doc docs/reference/hullbreach-ship.md#shipinput
-        public ShipInput(float thrustAxis, float steer, bool firePressed, bool assistOff = false)
+        public ShipInput(float thrustAxis, float steer, bool firePressed, bool assistOff = false,
+                         bool fireHeld = false, bool fireReleased = false)
         {
             ThrustAxis = thrustAxis;
             Steer = steer;
             FirePressed = firePressed;
+            FireHeld = fireHeld;
+            FireReleased = fireReleased;
             AssistOff = assistOff;
         }
     }
