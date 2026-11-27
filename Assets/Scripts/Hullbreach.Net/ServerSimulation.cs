@@ -920,6 +920,10 @@ namespace Hullbreach.Net
 
             var peerIds = new List<int>(_peers.Keys);
             peerIds.Sort();
+            bool matchRunning = MatchIsRunning;
+            // Gate the trigger before ShipBody.Step so grace-period presses never spend a cannon cooldown.
+            bool weaponsEnabled = !RequireReady || (matchRunning
+                && _tickIndex - _matchStartTick >= (uint)Math.Ceiling(ShotGraceSeconds * TickRate));
 
             foreach (int peer in peerIds)
             {
@@ -928,13 +932,16 @@ namespace Hullbreach.Net
                 // frob:ticket 01M6WV815GYEJ58MTM4HSS4Z6K
                 state.Trust.Recover(dt);
                 // Less trust, shorter hold: a flaky-but-honest peer keeps most of it, a distrusted one little.
-                bool held = state.HasInput && state.SecondsSinceInput <= InputHoldSeconds * (0.2f + 0.8f * state.Trust.Value);
+                bool held = !state.IsBuilding && state.HasInput
+                    && state.SecondsSinceInput <= InputHoldSeconds * (0.2f + 0.8f * state.Trust.Value);
                 var input = held
-                    ? new ShipInput(state.LatestInput.ThrustAxisFloat, state.LatestInput.SteerFloat, state.PendingFire, state.LatestInput.AssistOff)
+                    ? new ShipInput(state.LatestInput.ThrustAxisFloat, state.LatestInput.SteerFloat,
+                        weaponsEnabled && state.PendingFire, state.LatestInput.AssistOff)
                     : new ShipInput(0f, 0f, false);
                 state.PendingFire = false;
 
-                if (state.IsBuilding) continue;
+                // Build mode disables controls during combat, but the ship still drifts and collides.
+                if (state.IsBuilding && !matchRunning) continue;
 
                 SnapshotDamage(state);
                 state.Ship.Step(input, dt);
@@ -943,12 +950,12 @@ namespace Hullbreach.Net
                 DrainShots(peer, state.Ship);
             }
 
-            ResolveShipContacts(peerIds, dt);
+            ResolveShipContacts(peerIds, dt, matchRunning);
 
             foreach (int peer in peerIds)
             {
                 var state = _peers[peer];
-                if (state.IsBuilding) continue;
+                if (state.IsBuilding && !matchRunning) continue;
 
                 var grid = state.Ship.Grid;
                 if (grid.Count == 0) continue;
@@ -1086,7 +1093,7 @@ namespace Hullbreach.Net
             }
         }
 
-        void ResolveShipContacts(List<int> peerIds, float dt)
+        void ResolveShipContacts(List<int> peerIds, float dt, bool matchRunning)
         {
             var before = new Dictionary<int, Dictionary<int, byte>>();
             foreach (int peer in peerIds)
@@ -1099,11 +1106,11 @@ namespace Hullbreach.Net
             for (int i = 0; i < peerIds.Count; i++)
             {
                 var a = _peers[peerIds[i]];
-                if (a.IsBuilding) continue;
+                if (a.IsBuilding && !matchRunning) continue;
                 for (int j = i + 1; j < peerIds.Count; j++)
                 {
                     var b = _peers[peerIds[j]];
-                    if (!b.IsBuilding) ShipContacts.Resolve(a.Ship, b.Ship, dt);
+                    if (!b.IsBuilding || matchRunning) ShipContacts.Resolve(a.Ship, b.Ship, dt);
                 }
             }
 
@@ -1140,11 +1147,7 @@ namespace Hullbreach.Net
 
         void DrainShots(int peer, ShipBody ship)
         {
-            // frob:ticket 01M7FJ5NMTNP6BJQP8QBW5HVNJ
-            // With a ready-up gate the build phase lasts until both sides are ready: a ship that has readied and is
-            // already flying (or a bot) must not be able to shoot a peer who is still building.
-            bool grace = RequireReady && (!MatchIsRunning || _tickIndex < _matchStartTick + (uint)System.Math.Ceiling(ShotGraceSeconds * TickRate));
-            if (!grace) foreach (var shot in ship.PendingShots) SpawnProjectile(peer, ship, shot);
+            foreach (var shot in ship.PendingShots) SpawnProjectile(peer, ship, shot);
             ship.PendingShots.Clear();
         }
 
