@@ -103,14 +103,6 @@ namespace Hullbreach.NetCode.Entities
 
         public static bool Active { get; private set; }
         public static bool IsBuildMode { get; private set; } = true;
-        static bool s_firePressed;
-
-        internal static bool ConsumeFirePress()
-        {
-            bool pressed = s_firePressed;
-            s_firePressed = false;
-            return pressed;
-        }
         public static byte SelectedTypeId { get; private set; } = BlockTypes.Hull;
         public static string BuildStatus { get; private set; } = "Select a block with 1-6";
 
@@ -266,7 +258,6 @@ namespace Hullbreach.NetCode.Entities
         {
             Active = true;
             IsBuildMode = true;
-            s_firePressed = false;
             Requests.Clear();
             if (gameplayCamera == null) gameplayCamera = Camera.main;
             // Capped (not scaled) so a rematch in the same scene does not shrink it again; ships read better at 1280x720 this close.
@@ -293,7 +284,6 @@ namespace Hullbreach.NetCode.Entities
         void OnDisable()
         {
             Active = false;
-            s_firePressed = false;
             Requests.Clear();
             if (_hover != null) Destroy(_hover);
         }
@@ -313,12 +303,6 @@ namespace Hullbreach.NetCode.Entities
                 _buildStatus = IsBuildMode ? "Build mode" : "Flight mode";
                 PublishStatus();
             }
-
-            // Capture render-frame edges even when the client simulation skips this frame.
-            if (IsBuildMode || !running || !Application.isFocused || !HullbreachNetCodeClient.IsConnected)
-                s_firePressed = false;
-            else
-                s_firePressed |= Input.GetKeyDown(KeyCode.Space) || Input.GetMouseButtonDown(0);
 
             if (!IsBuildMode)
             {

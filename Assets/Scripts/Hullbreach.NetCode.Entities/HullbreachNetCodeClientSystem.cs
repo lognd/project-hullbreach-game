@@ -194,14 +194,13 @@ namespace Hullbreach.NetCode.Entities
             // Unfocused windows send neutral input so no key is stuck; fire is an edge, as offline.
             // frob:ticket 01M6WV815GYEJ58MTM4HSS4Z6K
             bool live = !building && Application.isFocused;
-            bool firePressed = HullbreachNetworkGameplayController.ConsumeFirePress();
             ShipInput shaped = live && HullbreachNetCodeClient.ScriptedInput.HasValue
                 ? HullbreachNetCodeClient.ScriptedInput.Value
                 : live
                 ? ShipInputShaper.Shape(
                     Input.GetAxisRaw("Vertical"),
                     Input.GetAxisRaw("Horizontal"),
-                    firePressed)
+                    Input.GetKeyDown(KeyCode.Space) || Input.GetMouseButtonDown(0))
                 : new ShipInput(0f, 0f, false);
             InputMessage basicInput = ClientReplica.BuildInput(
                 (ushort)networkId.Value,

@@ -149,8 +149,6 @@ namespace Hullbreach.NetCode.Entities
             ConsumeBuildRequests();
             ConsumeDesignRequests();
             ManageSparringPartner();
-            // PvP weapons open at ready-up. Sparring still gives a new pilot time before the bot can fire.
-            _simulation.ShotGraceSeconds = _sparringJoined ? 5f : 0f;
             _simulation.Tick();
             _simTick++;
             DropTimedOutPeers();

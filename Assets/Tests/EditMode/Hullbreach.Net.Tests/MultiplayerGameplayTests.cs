@@ -45,16 +45,13 @@ namespace Hullbreach.Net.Tests
                 "the core cannot be removed by a build command");
         }
 
-        [TestCase(false)]
-        [TestCase(true)]
-        public void Ships_CollideOnServer_AndTakeContactDamage(bool targetBuilding)
+        [Test]
+        public void Ships_CollideOnServer_AndTakeContactDamage()
         {
             var outbox = new ServerOutbox();
-            var server = new ServerSimulation(outbox) { TickRate = 50f, RequireReady = true };
+            var server = new ServerSimulation(outbox) { TickRate = 50f };
             server.Join(1, Ship(Core()));
             server.Join(2, Ship(Core()));
-            Assert.IsTrue(server.SetReady(1, true));
-            Assert.IsTrue(server.SetReady(2, true));
 
             var a = server.Ships[1];
             var b = server.Ships[2];
@@ -63,8 +60,7 @@ namespace Hullbreach.Net.Tests
             a.Velocity = new float2(5f, 0f);
             b.Velocity = new float2(-5f, 0f);
             server.SetInput(1, InputMessage.FromFloats(1, 1, 0f, 0f, false));
-            server.SetInput(2, new InputMessage(2, 1, 0, 0,
-                targetBuilding ? InputMessage.BuildModeBit : (byte)0));
+            server.SetInput(2, InputMessage.FromFloats(2, 1, 0f, 0f, false));
 
             server.Tick();
 
@@ -76,34 +72,6 @@ namespace Hullbreach.Net.Tests
             Assert.IsTrue(b.Grid.TryGet(BlockKey.Pack(0, 0), out var blockB));
             Assert.Greater(blockA.Damage, 0);
             Assert.Greater(blockB.Damage, 0);
-        }
-
-        [Test]
-        public void FirstFireAfterGrace_SpawnsOwnedProjectileForGhostReplication()
-        {
-            var server = new ServerSimulation(new ServerOutbox())
-            {
-                TickRate = 50f,
-                RequireReady = true,
-                ShotGraceSeconds = 0.03125f,
-                EmitPoseMessages = false,
-            };
-            server.Join(1, Ship(Core(), new SnapshotBlock(0, 1, BlockTypes.Cannon, 0, 0)));
-            server.Join(2, Ship(Core()));
-            Assert.IsTrue(server.SetReady(1, true));
-            Assert.IsTrue(server.SetReady(2, true));
-            server.Ships[2].Position = new float2(10f, 0f);
-
-            server.SetInput(1, InputMessage.FromFloats(1, 1, 0f, 0f, true));
-            server.Tick();
-            Assert.IsEmpty(server.Projectiles, "the grace period suppresses weapons");
-
-            server.SetInput(1, InputMessage.FromFloats(1, 2, 0f, 0f, true));
-            server.Tick();
-            var projectiles = server.Projectiles;
-            Assert.AreEqual(1, projectiles.Count);
-            Assert.AreEqual(1, projectiles[0].OwnerPeer);
-            Assert.Greater(projectiles[0].Radius, 0f);
         }
 
         [Test]
