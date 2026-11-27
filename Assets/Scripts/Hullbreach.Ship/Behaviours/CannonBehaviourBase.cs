@@ -23,6 +23,7 @@ namespace Hullbreach.Ship.Behaviours
 
             var spec = BuildSpec(in ctx);
             if (ctx.Ship.ChargedVolley) spec = spec.Charged();
+            spec = spec.WithTripledDamage();
             ctx.Fire(new ShotRequest(ctx.Key, worldOrigin, worldDirection, spec));
 
             ctx.Ship.ApplyImpulseAtWorldPoint(ctx.WorldCenter, -worldDirection * spec.Impulse);

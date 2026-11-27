@@ -195,15 +195,13 @@ namespace Hullbreach.Game
                 || block.TypeId == BlockTypes.Thruster || block.TypeId == BlockTypes.RetroThruster;
             if (directional)
             {
-                float2 facing = block.TypeId == BlockTypes.Thruster ? new Unity.Mathematics.float2(0f, 1f)
-                    : block.TypeId == BlockTypes.RetroThruster ? new Unity.Mathematics.float2(0f, -1f)
-                    : Facing.Direction(block.Modifiers);
+                root.transform.localRotation = Quaternion.Euler(0f, 0f, -90f * (block.Modifiers & Facing.Mask));
 
                 var nose = new GameObject("Nose").AddComponent<SpriteRenderer>();
                 nose.transform.SetParent(root.transform, false);
                 nose.sprite = MakeSprite();
                 nose.color = Color.Lerp(ColorForType(block.TypeId), Color.white, 0.5f);
-                nose.transform.localPosition = new Vector3(facing.x * 0.3f, facing.y * 0.3f, -0.01f);
+                nose.transform.localPosition = new Vector3(0f, block.TypeId == BlockTypes.RetroThruster ? -0.3f : 0.3f, -0.01f);
                 nose.transform.localScale = new Vector3(0.25f, 0.5f, 1f);
                 nose.sortingOrder = 1;
                 visual.Nose = nose;
@@ -214,8 +212,6 @@ namespace Hullbreach.Game
                 // Forward thrust exhausts ship-local -y, so that is where the
                 // red flame and its particle trail go.
                 visual.Flame = BuildFlame(root.transform, new Vector3(0f, -0.5f, 0f), ForwardFlameColor);
-                visual.Exhaust = BuildExhaust(root.transform, new Vector3(0f, -0.55f, 0f),
-                                              new Vector2(0f, -1f), ForwardFlameColor);
             }
             else if (block.TypeId == BlockTypes.RetroThruster)
             {
@@ -223,10 +219,6 @@ namespace Hullbreach.Game
                 // see the reference page for why.
                 visual.Flame = BuildFlame(root.transform, new Vector3(0.5f, 0.25f, 0f), RetroFlameColor);
                 visual.Flame2 = BuildFlame(root.transform, new Vector3(-0.5f, 0.25f, 0f), RetroFlameColor);
-                visual.Exhaust = BuildExhaust(root.transform, new Vector3(0.5f, 0.5f, 0f),
-                                              new Vector2(0f, 1f), RetroFlameColor);
-                visual.Exhaust2 = BuildExhaust(root.transform, new Vector3(-0.5f, 0.5f, 0f),
-                                               new Vector2(0f, 1f), RetroFlameColor);
             }
             else if (block.TypeId == BlockTypes.Fin)
             {
@@ -234,6 +226,8 @@ namespace Hullbreach.Game
                 visual.Exhaust = BuildExhaust(root.transform, new Vector3(0f, -0.3f, 0f),
                                               new Vector2(0f, -1f), Color.white);
             }
+            if (block.TypeId == BlockTypes.Thruster || block.TypeId == BlockTypes.RetroThruster)
+                AddThrusterExhaust(root.transform, block.TypeId, out visual.Exhaust, out visual.Exhaust2);
 
             return visual;
         }
@@ -249,80 +243,40 @@ namespace Hullbreach.Game
         public static readonly Color RetroFlameColor = new Color(0.15f, 1f, 0.35f);
 
         // Particles per second at full throttle.
-        const float ExhaustRateAtFullThrottle = 60f;
+        public const float ExhaustRateAtFullThrottle = 60f;
 
         // Particles per second for a fin's steering puff; thinner
         // than a thruster plume.
         const float FinPuffRateAtFullSteer = 18f;
 
-        static Material _particleMaterial;
+        static ParticleSystem _exhaustPrefab;
 
-        // Returns null (caller skips particles) if the Sprites/Default
-        // shader is missing from a stripped player.
-        static Material ParticleMaterial()
+        public static void AddThrusterExhaust(Transform parent, byte typeId, out ParticleSystem first, out ParticleSystem second)
         {
-            if (_particleMaterial != null) return _particleMaterial;
-
-            var shader = Shader.Find("Sprites/Default");
-            if (shader == null)
+            second = null;
+            if (typeId == BlockTypes.Thruster)
+                first = BuildExhaust(parent, new Vector3(0f, -0.55f, 0f), Vector2.down, ForwardFlameColor);
+            else
             {
-                Debug.LogWarning("Sprites/Default shader is missing; thruster particles are disabled.");
-                return null;
+                first = BuildExhaust(parent, new Vector3(0.5f, 0.5f, 0f), Vector2.up, RetroFlameColor);
+                second = BuildExhaust(parent, new Vector3(-0.5f, 0.5f, 0f), Vector2.up, RetroFlameColor);
             }
-
-            _particleMaterial = new Material(shader) { mainTexture = MakeSprite().texture };
-            _particleMaterial.name = "HullbreachExhaustParticles";
-            return _particleMaterial;
         }
 
         // Idle until UpdateFlames raises its emission rate. Simulation
         // space is World so the trail is left BEHIND a moving ship.
         static ParticleSystem BuildExhaust(Transform parent, Vector3 localPos, Vector2 localDirection, Color color)
         {
-            var material = ParticleMaterial();
-            if (material == null) return null;
-
-            var go = new GameObject("Exhaust");
-            go.transform.SetParent(parent, false);
-            go.transform.localPosition = localPos;
+            if (_exhaustPrefab == null) _exhaustPrefab = Resources.Load<GameObject>("ThrusterExhaust")?.GetComponent<ParticleSystem>();
+            if (_exhaustPrefab == null) return null;
+            var system = Instantiate(_exhaustPrefab, parent, false);
+            system.transform.localPosition = localPos;
             // A cone emits along its local +Z, so point +Z down the nozzle.
-            go.transform.localRotation = Quaternion.LookRotation(
+            system.transform.localRotation = Quaternion.LookRotation(
                 new Vector3(localDirection.x, localDirection.y, 0f), Vector3.forward);
 
-            var system = go.AddComponent<ParticleSystem>();
             var main = system.main;
-            main.simulationSpace = ParticleSystemSimulationSpace.World;
-            main.startLifetime = new ParticleSystem.MinMaxCurve(0.3f, 0.5f);
-            main.startSpeed = new ParticleSystem.MinMaxCurve(3f, 6f);
-            main.startSize = new ParticleSystem.MinMaxCurve(0.15f, 0.3f);
             main.startColor = color;
-            main.playOnAwake = false;
-            main.maxParticles = 200;
-
-            var emission = system.emission;
-            emission.enabled = true;
-            emission.rateOverTime = 0f;
-
-            var shape = system.shape;
-            shape.enabled = true;
-            shape.shapeType = ParticleSystemShapeType.Cone;
-            shape.angle = 10f;
-            shape.radius = 0.06f;
-
-            // Fade to transparent over the particle's life so the plume has
-            // a soft tail rather than a hard edge.
-            var colorOverLifetime = system.colorOverLifetime;
-            colorOverLifetime.enabled = true;
-            var gradient = new Gradient();
-            gradient.SetKeys(
-                new[] { new GradientColorKey(color, 0f), new GradientColorKey(color, 1f) },
-                new[] { new GradientAlphaKey(1f, 0f), new GradientAlphaKey(0f, 1f) });
-            colorOverLifetime.color = new ParticleSystem.MinMaxGradient(gradient);
-
-            var particleRenderer = system.GetComponent<ParticleSystemRenderer>();
-            particleRenderer.material = material;
-            particleRenderer.renderMode = ParticleSystemRenderMode.Billboard;
-            particleRenderer.sortingOrder = -2;
 
             system.Play();
             return system;
@@ -330,7 +284,7 @@ namespace Hullbreach.Game
 
         // Stops emission entirely at idle so a coasting ship leaves no
         // trail.
-        static void SetExhaustRate(ParticleSystem system, float throttle01, float rateAtFull)
+        public static void SetExhaustRate(ParticleSystem system, float throttle01, float rateAtFull)
         {
             if (system == null) return;
             var emission = system.emission;

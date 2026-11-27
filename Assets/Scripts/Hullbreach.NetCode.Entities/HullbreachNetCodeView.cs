@@ -1,6 +1,7 @@
 
 using System.Collections.Generic;
 using Hullbreach.Core;
+using Hullbreach.Game;
 using Hullbreach.Net;
 using Unity.Mathematics;
 using UnityEngine;
@@ -27,8 +28,16 @@ namespace Hullbreach.NetCode.Entities
         [Header("Projectile")]
         [SerializeField] Sprite projectileSprite;
 
-        readonly Dictionary<(ushort NetId, int BlockKey), GameObject> _visuals =
-            new Dictionary<(ushort, int), GameObject>();
+        struct BlockVisual
+        {
+            public GameObject Root;
+            public SpriteRenderer Sprite;
+            public byte Type;
+            public ParticleSystem Exhaust, SecondExhaust;
+        }
+
+        readonly Dictionary<(ushort NetId, int BlockKey), BlockVisual> _visuals =
+            new Dictionary<(ushort, int), BlockVisual>();
 
         readonly Dictionary<uint, GameObject> _projectileVisuals =
             new Dictionary<uint, GameObject>();
@@ -44,6 +53,7 @@ namespace Hullbreach.NetCode.Entities
             {
                 ushort netId = shipPair.Key;
                 var ship = shipPair.Value;
+                HullbreachNetCodeClient.ExhaustThrottles.TryGetValue(netId, out float2 exhaust);
 
                 foreach (var block in ship.Grid.All)
                 {
@@ -52,20 +62,22 @@ namespace Hullbreach.NetCode.Entities
 
                     Sprite sprite = SpriteForType(block.Value.TypeId);
 
-                    if (!_visuals.TryGetValue(key, out GameObject visual)
-                        || visual == null)
+                    if (!_visuals.TryGetValue(key, out BlockVisual visual)
+                        || visual.Root == null || visual.Type != block.Value.TypeId)
                     {
-                        visual = new GameObject(
-                            $"NetCode.Block[{netId}:{block.Key}]");
-
-                        visual.transform.SetParent(transform, false);
-
-                        visual.AddComponent<SpriteRenderer>();
-
+                        if (visual.Root != null) Destroy(visual.Root);
+                        var root = new GameObject($"NetCode.Block[{netId}:{block.Key}]");
+                        root.transform.SetParent(transform, false);
+                        visual = new BlockVisual { Root = root, Sprite = root.AddComponent<SpriteRenderer>(), Type = block.Value.TypeId };
+                        if (visual.Type == BlockTypes.Thruster || visual.Type == BlockTypes.RetroThruster)
+                            ShipRenderer.AddThrusterExhaust(root.transform, visual.Type, out visual.Exhaust, out visual.SecondExhaust);
                         _visuals[key] = visual;
                     }
 
-                    var spriteRenderer = visual.GetComponent<SpriteRenderer>();
+                    var spriteRenderer = visual.Sprite;
+                    float throttle = visual.Type == BlockTypes.Thruster ? exhaust.x : exhaust.y;
+                    ShipRenderer.SetExhaustRate(visual.Exhaust, throttle, ShipRenderer.ExhaustRateAtFullThrottle);
+                    ShipRenderer.SetExhaustRate(visual.SecondExhaust, throttle, ShipRenderer.ExhaustRateAtFullThrottle);
 
                     // Update the sprite in case the block type changes.
                     spriteRenderer.sprite = sprite;
@@ -106,18 +118,18 @@ namespace Hullbreach.NetCode.Entities
 
                     // Rotation of this individual block.
                     // Facing: 0 = up, 1 = right, 2 = down, 3 = left.
-                    float facingDegrees = block.Value.Modifiers * -90f;
+                    float facingDegrees = (block.Value.Modifiers & Facing.Mask) * -90f;
 
                     // Combine ship rotation and block facing.
                     float finalAngleDegrees = shipAngleDegrees + facingDegrees;
 
-                    visual.transform.SetPositionAndRotation(
+                    visual.Root.transform.SetPositionAndRotation(
                         new Vector3(world.x, world.y, 0f),
                         Quaternion.Euler(0f, 0f, finalAngleDegrees)
                     );
 
                     // Assumes each block occupies a 1x1 grid cell.
-                    visual.transform.localScale = Vector3.one;
+                    visual.Root.transform.localScale = Vector3.one;
                 }
             }
 
@@ -131,8 +143,8 @@ namespace Hullbreach.NetCode.Entities
 
             foreach (var key in stale)
             {
-                if (_visuals[key] != null)
-                    Destroy(_visuals[key]);
+                if (_visuals[key].Root != null)
+                    Destroy(_visuals[key].Root);
 
                 _visuals.Remove(key);
             }
@@ -281,10 +293,10 @@ namespace Hullbreach.NetCode.Entities
 
         void OnDestroy()
         {
-            foreach (GameObject visual in _visuals.Values)
+            foreach (BlockVisual visual in _visuals.Values)
             {
-                if (visual != null)
-                    Destroy(visual);
+                if (visual.Root != null)
+                    Destroy(visual.Root);
             }
 
             _visuals.Clear();

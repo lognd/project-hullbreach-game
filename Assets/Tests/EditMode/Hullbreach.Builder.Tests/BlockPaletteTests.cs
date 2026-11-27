@@ -27,8 +27,8 @@ namespace Hullbreach.Builder.Tests
             Assert.IsTrue(BlockPalette.IsSymmetric(BlockTypes.Core));
             Assert.IsTrue(BlockPalette.IsSymmetric(BlockTypes.Hull));
             Assert.IsTrue(BlockPalette.IsSymmetric(BlockTypes.Armor));
-            Assert.IsTrue(BlockPalette.IsSymmetric(BlockTypes.Thruster), "thruster always pushes +y; it has no facing to orient");
-            Assert.IsTrue(BlockPalette.IsSymmetric(BlockTypes.RetroThruster), "retro thruster always pushes -y; it has no facing to orient");
+            Assert.IsFalse(BlockPalette.IsSymmetric(BlockTypes.Thruster));
+            Assert.IsFalse(BlockPalette.IsSymmetric(BlockTypes.RetroThruster));
             Assert.IsFalse(BlockPalette.IsSymmetric(BlockTypes.Cannon));
             Assert.IsFalse(BlockPalette.IsSymmetric(BlockTypes.Fin));
         }

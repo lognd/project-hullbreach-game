@@ -43,9 +43,9 @@ namespace Hullbreach.Game
         // Tuning knobs mirrored onto ShipBody in Awake.
         [Header("Tuning")]
         [Tooltip("Force each forward thruster applies at full throttle.")]
-        [SerializeField] float thrustPerBlock = 10f;
+        [SerializeField] float thrustPerBlock = ShipBody.DefaultThrustPerBlock;
         [Tooltip("Force each retro thruster applies at full throttle.")]
-        [SerializeField] float retroThrustPerBlock = 5f;
+        [SerializeField] float retroThrustPerBlock = ShipBody.DefaultRetroThrustPerBlock;
         [Tooltip("Force each fin applies at full steer.")]
         [SerializeField] float finForce = 6f;
         [Tooltip("Seconds a cannon waits between shots.")]

@@ -14,7 +14,7 @@ namespace Hullbreach.Ship.Behaviours
             float updated = ctx.Throttle(target);
             if (updated == 0f) return;
 
-            float2 localDirection = new float2(0f, 1f);
+            float2 localDirection = ctx.Facing;
             if (ctx.World != null &&
                 ctx.World.TryNearestEnemy(ctx.Ship.Position, ctx.Ship, out var enemyPosition, out _))
             {

@@ -25,12 +25,25 @@ namespace Hullbreach.Ship
         public float AngularVelocity;
 
         // frob:doc docs/reference/hullbreach-ship.md#shipbody
-        public float ThrustPerBlock = 10f;
+        public const float DefaultThrustPerBlock = 12.5f;
+        public const float DefaultRetroThrustPerBlock = 6.25f;
+        public float ThrustPerBlock = DefaultThrustPerBlock;
 
         // Defaults to half of ThrustPerBlock: retros are two small side
         // nozzles, not a main engine.
         // frob:doc docs/reference/hullbreach-ship.md#shipbody
-        public float RetroThrustPerBlock = 5f;
+        public float RetroThrustPerBlock = DefaultRetroThrustPerBlock;
+
+        public float ForwardThrust => AxialThrust(ThrusterKeys, ThrustPerBlock);
+        public float RetroThrust => AxialThrust(RetroKeys, RetroThrustPerBlock);
+
+        float AxialThrust(int[] keys, float forcePerBlock)
+        {
+            float projection = 0f;
+            foreach (int key in keys)
+                if (Grid.TryGet(key, out Block block)) projection += Hullbreach.Core.Facing.Direction(block.Modifiers).y;
+            return math.max(0f, projection) * forcePerBlock;
+        }
 
         // frob:doc docs/reference/hullbreach-ship.md#shipbody
         public float FinForce = 6f;
@@ -415,7 +428,8 @@ namespace Hullbreach.Ship
         {
             if (Tuning.BrakeGain <= 0f || input.ThrustAxis >= -0.05f || RetroKeys.Length == 0) return;
 
-            float retroAccel = RetroKeys.Length * RetroThrustPerBlock / mass;
+            float retroAccel = RetroThrust / mass;
+            if (retroAccel <= 0f) return;
             float dv = Tuning.BrakeGain * retroAccel * ReverseThrottleMean * dt;
             float2 rel = Velocity - BrakeReferenceVelocity;
             float speed = math.length(rel);
@@ -677,7 +691,7 @@ namespace Hullbreach.Ship
             result.Heating = result.AtmosphereDensity > 0f && speed > cfg.HeatSpeed;
 
             float inward = -math.dot(Gravity.AccelerationAt(bestCenter), normal);
-            float thrust = ThrusterKeys.Length * ThrustPerBlock / Grid.Mass.Total;
+            float thrust = ForwardThrust / Grid.Mass.Total;
             float net = thrust - inward;
             result.NetClimbAccel = net;
             const float MinClosing = 0.25f;

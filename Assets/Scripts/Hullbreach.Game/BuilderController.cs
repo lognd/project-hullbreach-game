@@ -29,6 +29,7 @@ namespace Hullbreach.Game
         bool _hoverValid;
 
         SpriteRenderer _hoverIndicator;
+        SpriteRenderer _facingIndicator;
 
         // frob:doc docs/reference/hullbreach-game.md#buildercontroller
         public bool HoverValid => _hoverValid;
@@ -101,6 +102,9 @@ namespace Hullbreach.Game
                     Session.Select((byte)i);
                 }
             }
+
+            if (Input.GetKeyDown(KeyCode.Q)) Session.RotatePending(-1);
+            if (Input.GetKeyDown(KeyCode.E)) Session.RotatePending(1);
 
             if (_hoverOverride.HasValue)
             {
@@ -183,16 +187,30 @@ namespace Hullbreach.Game
                 _hoverIndicator = go.AddComponent<SpriteRenderer>();
                 _hoverIndicator.sprite = ShipRenderer.MakeSprite();
                 _hoverIndicator.sortingOrder = 10;
+                _facingIndicator = new GameObject("FacingIndicator").AddComponent<SpriteRenderer>();
+                _facingIndicator.transform.SetParent(go.transform, false);
+                _facingIndicator.sprite = ShipRenderer.MakeSprite();
+                _facingIndicator.sortingOrder = 11;
+                _facingIndicator.transform.localScale = new Vector3(0.18f, 0.3f, 1f);
             }
 
             _hoverIndicator.gameObject.SetActive(_hasHover);
             if (!_hasHover) return;
 
-            BlockKey.Unpack(_hoverKey, out int x, out int y);
+            int previewKey = Session.State == BuilderState.Orienting ? Session.PendingKey : _hoverKey;
+            BlockKey.Unpack(previewKey, out int x, out int y);
             _hoverIndicator.transform.localPosition = new Vector3(x + 0.5f, y + 0.5f, -0.05f);
             var color = _hoverValid ? Color.green : Color.red;
             color.a = 0.35f;
             _hoverIndicator.color = color;
+            bool orienting = Session.State == BuilderState.Orienting;
+            _facingIndicator.enabled = orienting;
+            if (orienting)
+            {
+                var direction = Facing.Direction(Session.PendingModifiers);
+                _facingIndicator.transform.localPosition = new Vector3(direction.x * 0.32f, direction.y * 0.32f, 0f);
+                _facingIndicator.transform.localRotation = Quaternion.Euler(0f, 0f, -90f * Session.PendingModifiers);
+            }
         }
 
         void OnDrawGizmos()

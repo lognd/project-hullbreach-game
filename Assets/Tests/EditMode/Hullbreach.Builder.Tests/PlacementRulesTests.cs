@@ -8,6 +8,18 @@ namespace Hullbreach.Builder.Tests
     public class PlacementRulesTests
     {
         [Test]
+        public void SideFinPreview_FindsTheFacingThatPreservesItsHullAnchor()
+        {
+            var grid = new BlockGrid();
+            grid.TryAdd(BlockKey.Pack(0, 0), new Block(BlockTypes.Core));
+            int side = BlockKey.Pack(1, 0);
+            Assert.IsFalse(PlacementRules.CanPlace(grid, side, BlockTypes.Fin, 0, out _));
+            Assert.IsTrue(PlacementRules.TryFindFacing(grid, side, BlockTypes.Fin, out byte facing, out var verdict));
+            Assert.AreEqual(1, facing);
+            Assert.AreEqual(PlacementVerdict.Ok, verdict);
+        }
+
+        [Test]
         public void EmptyGrid_OnlyAcceptsCore()
         {
             var g = new BlockGrid();

@@ -68,6 +68,14 @@ namespace Hullbreach.Builder
         // The cell chosen on the first click, while Orienting.
         // frob:doc docs/reference/hullbreach-builder.md#buildersession
         public int PendingKey { get; private set; }
+        bool _keyboardFacing;
+
+        public void RotatePending(int quarterTurns)
+        {
+            if (State != BuilderState.Orienting) return;
+            PendingModifiers = (byte)((PendingModifiers + quarterTurns) & Facing.Mask);
+            _keyboardFacing = true;
+        }
 
         // Facing previewed by the last Hover while Orienting (low 2 bits).
         // frob:doc docs/reference/hullbreach-builder.md#buildersession
@@ -104,12 +112,12 @@ namespace Hullbreach.Builder
         {
             if (State == BuilderState.Orienting)
             {
-                PendingModifiers = FacingTowards(PendingKey, key);
+                if (!_keyboardFacing && key != PendingKey) PendingModifiers = FacingTowards(PendingKey, key);
                 bool candidateValid = PlacementRules.CanPlace(Grid, PendingKey, SelectedTypeId, PendingModifiers, out PlacementVerdict candidateWhy);
                 return new HoverState(candidateValid, key, candidateWhy);
             }
 
-            bool valid = PlacementRules.CanPlace(Grid, key, SelectedTypeId, 0, out PlacementVerdict why);
+            bool valid = PlacementRules.TryFindFacing(Grid, key, SelectedTypeId, out _, out PlacementVerdict why);
             return new HoverState(valid, key, why);
         }
 
@@ -120,7 +128,7 @@ namespace Hullbreach.Builder
             if (State == BuilderState.Orienting)
             {
                 // Self-contained: the facing comes from this click, not a prior Hover.
-                PendingModifiers = FacingTowards(PendingKey, key);
+                if (!_keyboardFacing && key != PendingKey) PendingModifiers = FacingTowards(PendingKey, key);
                 return CommitPending();
             }
 
@@ -132,23 +140,15 @@ namespace Hullbreach.Builder
 
             // The facing is not chosen yet, so the cell only needs to admit
             // SOME facing; Hover picks the exact one before it commits.
-            if (!CanPlaceAnyFacing(key, SelectedTypeId)) return false;
+            if (!PlacementRules.TryFindFacing(Grid, key, SelectedTypeId, out byte facing, out _)) return false;
 
             PendingKey = key;
-            PendingModifiers = 0;
+            PendingModifiers = facing;
+            _keyboardFacing = false;
             State = BuilderState.Orienting;
             return true;
         }
 
-        // True if any of the four cardinal facings would place `typeId` at `key`.
-        bool CanPlaceAnyFacing(int key, byte typeId)
-        {
-            for (byte modifiers = 0; modifiers < 4; modifiers++)
-            {
-                if (PlacementRules.CanPlace(Grid, key, typeId, modifiers, out _)) return true;
-            }
-            return false;
-        }
 
         // frob:doc docs/reference/hullbreach-builder.md#buildersession
         public void Cancel()

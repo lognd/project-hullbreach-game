@@ -466,8 +466,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   body: {fileID: 2002003}
   thrusterMounts: []
-  thrustPerBlock: 10
-  retroThrustPerBlock: 5
+  thrustPerBlock: 12.5
+  retroThrustPerBlock: 6.25
   finForce: 15
   cannonCooldown: 0.35
   angularDamping: 3
@@ -654,8 +654,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   body: {fileID: 2003003}
   thrusterMounts: []
-  thrustPerBlock: 10
-  retroThrustPerBlock: 5
+  thrustPerBlock: 12.5
+  retroThrustPerBlock: 6.25
   finForce: 6
   cannonCooldown: 0.35
   angularDamping: 1.5

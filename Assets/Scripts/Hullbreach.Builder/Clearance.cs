@@ -23,9 +23,8 @@ namespace Hullbreach.Builder
             switch (typeId)
             {
                 case BlockTypes.Thruster:
-                    // Fixed ship-local -y exhaust, independent of modifiers:
-                    // the thruster has no facing of its own.
-                    AddIfInRange(cells, x, y - 1);
+                    int exhaust = Facing.Behind(key, modifiers);
+                    if (exhaust != -1) cells.Add(exhaust);
                     break;
 
                 case BlockTypes.Cannon:
@@ -37,8 +36,9 @@ namespace Hullbreach.Builder
                     break;
 
                 case BlockTypes.RetroThruster:
-                    AddIfInRange(cells, x + 1, y);
-                    AddIfInRange(cells, x - 1, y);
+                    Facing.Step(modifiers, out int dx, out int dy);
+                    AddIfInRange(cells, x + dy, y - dx);
+                    AddIfInRange(cells, x - dy, y + dx);
                     break;
             }
 

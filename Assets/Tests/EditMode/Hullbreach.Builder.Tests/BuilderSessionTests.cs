@@ -57,7 +57,7 @@ namespace Hullbreach.Builder.Tests
         }
 
         [Test]
-        public void Thruster_CommitsOnFirstClick_NoOrienting()
+        public void Thruster_CanRotateBeforeCommitting()
         {
             var session = new BuilderSession();
             session.Select(BlockTypes.Core);
@@ -67,7 +67,11 @@ namespace Hullbreach.Builder.Tests
             // Placed beside the core (not behind it), so the thruster's own
             // -y exhaust neighbor (1,-1) is clear.
             Assert.IsTrue(session.Click(BlockKey.Pack(1, 0)));
-            Assert.AreEqual(BuilderState.Idle, session.State, "thruster always pushes +y, so it has no facing and commits immediately");
+            Assert.AreEqual(BuilderState.Orienting, session.State);
+            session.RotatePending(-1);
+            Assert.IsTrue(session.Click(BlockKey.Pack(1, 0)));
+            Assert.IsTrue(session.Grid.TryGet(BlockKey.Pack(1, 0), out var thruster));
+            Assert.AreEqual(3, thruster.Modifiers);
             Assert.AreEqual(2, session.BlockCount);
         }
 
@@ -167,8 +171,10 @@ namespace Hullbreach.Builder.Tests
 
             session.Select(BlockTypes.RetroThruster);
             Assert.IsTrue(session.Click(BlockKey.Pack(1, 1)));
+            Assert.IsTrue(session.Click(BlockKey.Pack(1, 1)));
 
             session.Select(BlockTypes.Thruster);
+            Assert.IsTrue(session.Click(BlockKey.Pack(2, 0)));
             Assert.IsTrue(session.Click(BlockKey.Pack(2, 0)));
 
             session.Select(BlockTypes.Cannon);

@@ -99,6 +99,8 @@ namespace Hullbreach.NetCode.Entities
         bool _hoverWait;
         GameObject _arrow;
         int? _pendingKey;
+        byte _pendingFacing;
+        bool _keyboardFacing;
         string _buildStatus = "Select a block with 1-6";
 
         public static bool Active { get; private set; }
@@ -339,7 +341,7 @@ namespace Hullbreach.NetCode.Entities
             FireHeld = s_fireReleased = false;
             DrainServerVerdicts();
 
-            // Keys 1-6 pick Hull, Armor, Thruster, Cannon, Fin, Retro (the key number is the block id; the core is not buildable).
+            // The number key is the block id; the core is not buildable.
             for (int i = 1; i < BlockTypes.Count && i < 10; i++)
             {
                 if (!Input.GetKeyDown(KeyCode.Alpha0 + i)) continue;
@@ -364,13 +366,22 @@ namespace Hullbreach.NetCode.Entities
             }
 
             _hasHover = true;
-            byte modifiers = _pendingKey.HasValue ? FacingTowards(_pendingKey.Value, _hoverKey) : (byte)0;
+            if (_pendingKey.HasValue)
+            {
+                int rotation = (Input.GetKeyDown(KeyCode.E) ? 1 : 0) - (Input.GetKeyDown(KeyCode.Q) ? 1 : 0);
+                if (rotation != 0)
+                {
+                    _pendingFacing = (byte)((_pendingFacing + rotation) & Facing.Mask);
+                    _keyboardFacing = true;
+                }
+            }
+            byte modifiers = _pendingFacing;
+            if (_pendingKey.HasValue && !_keyboardFacing && _pendingKey.Value != _hoverKey)
+                modifiers = _pendingFacing = FacingTowards(_pendingKey.Value, _hoverKey);
             int placementKey = _pendingKey ?? _hoverKey;
             _hoverValid = _pendingKey.HasValue
                 ? PlacementRules.CanPlace(ship.Grid, placementKey, SelectedTypeId, modifiers, out _)
-                : BlockPalette.IsSymmetric(SelectedTypeId)
-                    ? PlacementRules.CanPlace(ship.Grid, placementKey, SelectedTypeId, 0, out _)
-                    : CanPlaceAnyFacing(ship, placementKey);
+                : PlacementRules.TryFindFacing(ship.Grid, placementKey, SelectedTypeId, out modifiers, out _);
             HoverReason = string.Empty;
             if (_hoverValid)
             {
@@ -410,13 +421,14 @@ namespace Hullbreach.NetCode.Entities
             {
                 if (!_hoverValid) return;
                 _pendingKey = _hoverKey;
-                _buildStatus = "Choose a facing with the second click";
+                _pendingFacing = modifiers;
+                _keyboardFacing = false;
+                _buildStatus = "Aim or rotate with Q/E, then click to place";
                 PublishStatus();
                 return;
             }
 
             int key = _pendingKey ?? _hoverKey;
-            modifiers = _pendingKey.HasValue ? FacingTowards(key, _hoverKey) : (byte)0;
             if (!PlacementRules.CanPlace(ship.Grid, key, SelectedTypeId, modifiers, out PlacementVerdict why))
             {
                 _buildStatus = BuilderSession.DescribeVerdict(why);
@@ -537,12 +549,6 @@ namespace Hullbreach.NetCode.Entities
             return replica != null && replica.Ships.TryGetValue(HullbreachNetCodeClient.LocalNetworkId, out ship);
         }
 
-        static bool CanPlaceAnyFacing(ShipBody ship, int key)
-        {
-            for (byte facing = 0; facing < 4; facing++)
-                if (PlacementRules.CanPlace(ship.Grid, key, SelectedTypeId, facing, out _)) return true;
-            return false;
-        }
 
         static byte FacingTowards(int from, int to)
         {

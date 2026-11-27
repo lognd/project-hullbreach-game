@@ -38,6 +38,7 @@ namespace Hullbreach.NetCode.Entities
         [GhostField] public uint SpawnTick;
         [GhostField] public bool IsCharged;
         [GhostField(Quantization = 100)] public float ChargeFraction;
+        [GhostField(Quantization = 100)] public float2 ExhaustThrottle;
     }
 
     /// <summary>Singleton baked from the gameplay SubScene so both worlds know the ghost prefab.</summary>

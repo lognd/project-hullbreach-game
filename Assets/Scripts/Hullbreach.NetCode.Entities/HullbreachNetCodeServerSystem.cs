@@ -375,6 +375,7 @@ namespace Hullbreach.NetCode.Entities
                     AngularVelocity = ship.AngularVelocity,
                     Radius = 0f,
                     ChargeFraction = ship.WeaponKeys.Length > 0 ? ship.ChargeFraction : 0f,
+                    ExhaustThrottle = new float2(ship.ForwardThrottleMean, ship.ReverseThrottleMean),
                 });
             }
 

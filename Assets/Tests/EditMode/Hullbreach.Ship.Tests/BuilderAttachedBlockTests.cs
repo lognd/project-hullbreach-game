@@ -26,6 +26,7 @@ namespace Hullbreach.Ship.Tests
             session.Click(CoreKey);
             session.Select(BlockTypes.Thruster);
             session.Click(ThrusterKey);
+            session.Click(ThrusterKey);
             session.Select(BlockTypes.Hull);
             session.Click(HullKey);
             return ship;

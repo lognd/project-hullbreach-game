@@ -42,6 +42,21 @@ namespace Hullbreach.Builder
         public static bool CanPlace(BlockGrid grid, int key, byte typeId)
             => CanPlace(grid, key, typeId, 0, out _);
 
+        public static bool TryFindFacing(BlockGrid grid, int key, byte typeId, out byte facing, out PlacementVerdict why)
+        {
+            facing = 0;
+            if (CanPlace(grid, key, typeId, facing, out why)) return true;
+            if (BlockPalette.IsSymmetric(typeId)) return false;
+            for (byte candidate = 1; candidate <= Facing.Mask; candidate++)
+            {
+                if (!CanPlace(grid, key, typeId, candidate, out _)) continue;
+                facing = candidate;
+                why = PlacementVerdict.Ok;
+                return true;
+            }
+            return false;
+        }
+
         // Full check: range, core-seeding, occupancy, adjacency, clearance;
         // see docs/reference/hullbreach-builder.md#placementrules.
         // frob:doc docs/reference/hullbreach-builder.md#placementrules

@@ -46,11 +46,10 @@ namespace Hullbreach.Builder
         // Kept in Builder, not Core: cost is build economy, not physics (see BlockCosts).
         static readonly BlockCosts Costs = BlockCosts.Default();
 
-        // Thruster/RetroThruster push a fixed ship-local direction, so
-        // only Cannon and Fin need the second (orienting) click.
         // frob:doc docs/reference/hullbreach-builder.md#blockpalette
         public static bool IsSymmetric(byte typeId)
-            => typeId != BlockTypes.Cannon && typeId != BlockTypes.Fin;
+            => typeId != BlockTypes.Cannon && typeId != BlockTypes.Fin
+                && typeId != BlockTypes.Thruster && typeId != BlockTypes.RetroThruster;
 
         // frob:doc docs/reference/hullbreach-builder.md#blockpalette
         public static IEnumerable<PaletteEntry> All()

@@ -112,6 +112,10 @@ namespace Hullbreach.Ship
 
         public ProjectileSpec Charged()
             => new ProjectileSpec(Speed, Impulse * 3f, (byte)System.Math.Min(255, Damage * 5 / 2),
-                                  LifetimeSeconds, Radius * 1.45f, Kind, Well, isCharged: true);
+                                  LifetimeSeconds, Radius * 2.2f, Kind, Well, isCharged: true);
+
+        internal ProjectileSpec WithTripledDamage()
+            => new ProjectileSpec(Speed, Impulse, (byte)System.Math.Min(255, Damage * 3),
+                                  LifetimeSeconds, Radius, Kind, Well, IsCharged);
     }
 }

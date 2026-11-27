@@ -83,6 +83,30 @@ namespace Hullbreach.Ship.Tests
 
             Assert.AreEqual(1, ship.PendingShots.Count);
             Assert.AreEqual(ProjectileKind.None, ship.PendingShots[0].Spec.Kind);
+            Assert.AreEqual(75, ship.PendingShots[0].Spec.Damage);
+        }
+
+        [Test]
+        public void ChargedCannon_TriplesPreviousDamageAndIncreasesRadius()
+        {
+            var ship = CannonShip(0);
+            for (int i = 0; i < 34; i++)
+                ship.Step(new ShipInput(0f, 0f, false, fireHeld: true), 0.02f);
+            ship.Step(new ShipInput(0f, 0f, false, fireReleased: true), 0.02f);
+            Assert.AreEqual(186, ship.PendingShots[0].Spec.Damage);
+            Assert.AreEqual(0.22f, ship.PendingShots[0].Spec.Radius, Tol);
+        }
+
+        [TestCase(BlockTypes.Thruster, 1f, 12.5f)]
+        [TestCase(BlockTypes.RetroThruster, -1f, -6.25f)]
+        public void RotatedThruster_AppliesIncreasedForceAlongItsMountedAxis(byte type, float input, float force)
+        {
+            var ship = new ShipBody { Tuning = FlightTuning.Legacy() };
+            ship.Grid.TryAdd(BlockKey.Pack(0, 0), new Block(BlockTypes.Core));
+            ship.Grid.TryAdd(BlockKey.Pack(0, 1), new Block(type, 1));
+            ship.Step(new ShipInput(input, 0f, false), 1f);
+            Assert.AreEqual(force / ship.Grid.Mass.Total, ship.LastLinearAcceleration.x, Tol);
+            Assert.AreEqual(0f, ship.LastLinearAcceleration.y, Tol);
         }
 
         // A stub sink with a fixed TryNearestEnemy result, so the seeking

@@ -35,8 +35,8 @@ namespace Hullbreach.Bots
             float2 com = ship.Grid.Mass.CenterOfMass;
             float inertia = ship.Grid.Mass.InertiaAboutCenterOfMass;
 
-            float fwd = ship.ThrusterKeys.Length * ship.ThrustPerBlock / mass;
-            float retro = ship.RetroKeys.Length * ship.RetroThrustPerBlock / mass;
+            float fwd = ship.ForwardThrust / mass;
+            float retro = ship.RetroThrust / mass;
 
             // Each fin pushes along its perpendicular at its lever arm about the centre of mass.
             float torque = 0f;
