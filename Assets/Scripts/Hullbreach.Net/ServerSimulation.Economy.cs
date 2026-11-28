@@ -369,14 +369,16 @@ namespace Hullbreach.Net
                 {
                     if (!points.TryGetValue(peer, out var list)) continue;
                     PeerState s = _peers[peer];
-                    if (!s.Stock.CanAdd(p.Type, p.Count)) continue;
+                    if (!s.Stock.CanAdd(p.Type)) continue;
                     float d = _pickups.Reach(p, tick, list, s.Ship.Velocity);
                     if (d < bestDistance) { bestDistance = d; best = peer; }
                 }
                 if (best < 0) continue;
-                if (!_pickups.Remove(p.Id, PickupRemoval.Collected, best, _pickupEvents)) continue;
-                _peers[best].Stock.TryAdd(p.Type, p.Count);
-                _peers[best].InventoryDirty = true;
+                PeerState collector = _peers[best];
+                byte count = (byte)Math.Min(p.Count, collector.Stock.MaxPerType - collector.Stock.Get(p.Type));
+                if (!_pickups.Collect(p.Id, count, best, _pickupEvents)) continue;
+                collector.Stock.TryAdd(p.Type, count);
+                collector.InventoryDirty = true;
             }
         }
 

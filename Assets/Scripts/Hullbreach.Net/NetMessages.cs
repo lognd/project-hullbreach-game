@@ -657,7 +657,7 @@ namespace Hullbreach.Net
     public readonly struct MatchStarted
     {
         // frob:doc docs/reference/hullbreach-net.md#matchstarted
-        public const int ByteSize = 1 + 4 + 4 + 4;
+        public const int ByteSize = 1 + 4 + 4 + 4 + 4;
 
         // frob:doc docs/reference/hullbreach-net.md#matchstarted
         public readonly uint Sequence;
@@ -670,11 +670,14 @@ namespace Hullbreach.Net
         public readonly int PeerB;
 
         // frob:doc docs/reference/hullbreach-net.md#matchstarted
-        public MatchStarted(uint sequence, int peerA, int peerB)
+        public readonly uint PlanetLayoutSeed;
+
+        public MatchStarted(uint sequence, int peerA, int peerB, uint planetLayoutSeed = 0)
         {
             Sequence = sequence;
             PeerA = peerA;
             PeerB = peerB;
+            PlanetLayoutSeed = planetLayoutSeed;
         }
 
         // frob:doc docs/reference/hullbreach-net.md#matchstarted
@@ -684,6 +687,7 @@ namespace Hullbreach.Net
             w.WriteU32(Sequence);
             w.WriteI32(PeerA);
             w.WriteI32(PeerB);
+            if (PlanetLayoutSeed != 0) w.WriteU32(PlanetLayoutSeed);
         }
 
         // Reads the MessageKind byte too, mirroring Write; check r.Failed afterwards.
@@ -694,7 +698,7 @@ namespace Hullbreach.Net
             uint seq = r.ReadU32();
             int a = r.ReadI32();
             int b = r.ReadI32();
-            return new MatchStarted(seq, a, b);
+            return new MatchStarted(seq, a, b, r.Remaining > 0 ? r.ReadU32() : 0);
         }
     }
 

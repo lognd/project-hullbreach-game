@@ -126,7 +126,7 @@ namespace Hullbreach.World
         }
 
         // frob:doc docs/reference/hullbreach-world.md#pickupfield
-        public static PickupConfig Default() => new PickupConfig(2f, 4f, 20f, 12f, 75f, 1f, 40f, 96, 1.5f);
+        public static PickupConfig Default() => new PickupConfig(2.5f, 16f, 20f, 12f, 75f, 1f, 40f, 96, 1.5f);
 
         // Null when valid, else the first problem.
         // frob:doc docs/reference/hullbreach-world.md#pickupfield
@@ -369,6 +369,23 @@ namespace Hullbreach.World
         // Takes a pickup out of the field (collection). False when the id is not live, so a double
         // collect can never pay out twice.
         // frob:doc docs/reference/hullbreach-world.md#pickupfield
+        public bool Collect(uint id, byte count, int collector, List<PickupEvent> events)
+        {
+            for (int i = 0; i < _active.Count; i++)
+            {
+                Pickup pickup = _active[i];
+                if (pickup.Id != id) continue;
+                if (count == 0 || count > pickup.Count) return false;
+                if (count == pickup.Count) return Remove(id, PickupRemoval.Collected, collector, events);
+                var remaining = new Pickup(id, pickup.Kind, pickup.Type, (byte)(pickup.Count - count),
+                    pickup.Origin, pickup.Velocity, pickup.SpawnTick, pickup.ExpireTick);
+                _active[i] = remaining;
+                events?.Add(new PickupEvent(true, remaining, PickupRemoval.Collected, 0));
+                return true;
+            }
+            return false;
+        }
+
         public bool Remove(uint id, PickupRemoval reason, int collector, List<PickupEvent> events)
         {
             for (int i = 0; i < _active.Count; i++)

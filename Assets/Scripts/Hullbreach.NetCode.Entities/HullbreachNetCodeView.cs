@@ -162,6 +162,7 @@ namespace Hullbreach.NetCode.Entities
         void UpdateAsteroids()
         {
             var asteroids = HullbreachNetCodeClient.Asteroids;
+            if (asteroids.Count == 0) _asteroidFieldAnnounced = false;
             if (!_asteroidFieldAnnounced && asteroids.Count > 0)
             {
                 _asteroidFieldAnnounced = true;

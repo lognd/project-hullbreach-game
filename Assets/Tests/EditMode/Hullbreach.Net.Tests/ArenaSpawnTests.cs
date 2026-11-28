@@ -29,6 +29,41 @@ namespace Hullbreach.Net.Tests
         }
 
         [Test]
+        public void RandomizedMatch_UsesTheSamePlanetLayoutForTheServerAndBothClients()
+        {
+            var arena = ArenaConfig.Defaults();
+            var outbox = new ServerOutbox();
+            var server = new ServerSimulation(outbox) { RandomizePlanetLayout = true, RequireReady = true };
+            server.ConfigureDemoArena(arena);
+            server.Join(1, Ship());
+            server.Join(2, Ship());
+            server.SetReady(1, true);
+            server.SetReady(2, true);
+            Assert.That(server.PlanetLayoutSeed, Is.Not.Zero);
+
+            for (int peer = 1; peer <= 2; peer++)
+            {
+                var client = new ClientReplica();
+                client.UseArena(arena);
+                foreach (var message in outbox.Entries)
+                    if (message.Peer == peer) client.ApplyReceived(message.Bytes, message.Bytes.Length);
+                Assert.That(client.PlanetLayoutSeed, Is.EqualTo(server.PlanetLayoutSeed));
+                for (int i = 0; i < arena.Bodies.Count; i++)
+                {
+                    Assert.IsTrue(server.Gravity.TryGetPermanent(i, out var authoritative));
+                    Assert.IsTrue(client.PredictionGravity.TryGetPermanent(i, out var replicated));
+                    Assert.That(replicated.Position, Is.EqualTo(authoritative.Position));
+                    Assert.That(replicated.Radius, Is.EqualTo(arena.Bodies[i].Radius));
+                }
+            }
+
+            float separation = math.distance(server.Ships[1].Position, server.Ships[2].Position);
+            arena.SpawnPose(0, 2, out var first, out _);
+            arena.SpawnPose(1, 2, out var second, out _);
+            Assert.That(separation, Is.EqualTo(math.distance(first, second)).Within(0.001f));
+        }
+
+        [Test]
         public void Defaults_AreFarApartOnOppositeSidesFacingEachOther()
         {
             ArenaConfig arena = ArenaConfig.Defaults();

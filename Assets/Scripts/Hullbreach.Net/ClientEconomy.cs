@@ -138,6 +138,13 @@ namespace Hullbreach.Net
             _pickups[m.Pickup.Id] = m.Pickup;
         }
 
+        internal void ResetPickups()
+        {
+            _gone.Clear();
+            _pickups.Clear();
+            _collections.Clear();
+        }
+
         internal void ApplyDespawn(in PickupDespawned m)
         {
             _pickups.Remove(m.Id);

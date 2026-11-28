@@ -45,21 +45,24 @@ namespace Hullbreach.Net.Tests
         }
 
         [Test]
-        public void AsteroidField_ReplacesStormAfterTheGracePeriod_AndExpires()
+        public void AsteroidFields_CanStartAtEachMinuteMark_AndExpireBetweenWaves()
         {
             var (server, _) = Arena(new StormConfig(50f, 100f, 1f, 0.1f, 20f, 200f,
                 new[] { new StormPhase(20f, 1f, 0f, 10f) }));
             server.AsteroidFieldChance = 1f;
+            server.CoreHitScale = 0f;
             server.Join(1, Ship(Core()));
             server.Join(2, Ship(Core()));
             server.Ships[2].Position = new float2(60f, 0f);
             Assert.That(server.ActiveStorm, Is.Null);
-            Run(server, 49);
+            Run(server, 2999);
             Assert.That(server.Asteroids, Is.Empty);
             server.Tick();
             Assert.That(server.Asteroids.Count, Is.EqualTo(1));
-            Run(server, 1550);
+            Run(server, 2999);
             Assert.That(server.Asteroids, Is.Empty);
+            server.Tick();
+            Assert.That(server.Asteroids.Count, Is.EqualTo(1));
             Assert.That(server.ActiveStorm, Is.Null);
         }
 
@@ -73,7 +76,7 @@ namespace Hullbreach.Net.Tests
             var shooter = server.Ships[1];
             var target = server.Ships[2];
             target.Position = new float2(60f, 0f);
-            server.Tick();
+            Run(server, 3000);
             var rock = server.Asteroids[0];
             shooter.Position = rock.Position - new float2(0.5f, 4f);
             shooter.Projectile = new Hullbreach.Ship.ProjectileSpec(300f, 0f, 90, 3f, 0.1f);

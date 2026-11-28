@@ -10,6 +10,29 @@ namespace Hullbreach.World.Tests
     // frob:ticket 01M7EYG4KH9BT32Q4ERZVBQ3M4
     public class PickupFieldTests
     {
+        [Test]
+        public void CrateCanBeCollectedInStepsDuringAFlyThrough()
+        {
+            PickupField field = null;
+            Pickup crate = default;
+            for (uint seed = 1; seed <= 32 && crate.Count < 2; seed++)
+            {
+                field = new PickupField(PickupConfig.Default(), seed, 50f, 0, float2.zero, 100f, null, null, 0);
+                field.Tick(1000, null);
+                if (field.Active.Count > 0) crate = field.Active[0];
+            }
+            Assert.That(crate.Count, Is.GreaterThan(1));
+            int tick = crate.SpawnTick + 100;
+            var position = crate.PositionAt(tick, 50f);
+            int activeBefore = field.Active.Count;
+            Assert.That(field.Reach(crate, tick, new[] { position }, crate.Velocity + new float2(10f, 0f)), Is.Zero);
+            Assert.IsTrue(field.Collect(crate.Id, 1, 1, null));
+            Assert.That(field.Active[0].Count, Is.EqualTo(crate.Count - 1));
+            Assert.IsTrue(field.Collect(crate.Id, (byte)(crate.Count - 1), 2, null));
+            Assert.That(field.Active.Count, Is.EqualTo(activeBefore - 1));
+            Assert.IsFalse(Has(field, crate.Id));
+        }
+
         const float Rate = 50f;
 
         static GravityField Planets()
@@ -131,7 +154,8 @@ namespace Hullbreach.World.Tests
             Assert.IsTrue(float.IsPositiveInfinity(f.Reach(p, 10, near, v)), "not armed yet");
             Assert.IsFalse(float.IsPositiveInfinity(f.Reach(p, 100, near, v)));
             Assert.IsTrue(float.IsPositiveInfinity(f.Reach(p, 100, far, v)), "outside the magnet");
-            Assert.IsTrue(float.IsPositiveInfinity(f.Reach(p, 100, near, new float2(9f, 0f))), "too fast");
+            var tooFast = p.Velocity + new float2(f.Config.MaxRelativeSpeed + 1f, 0f);
+            Assert.IsTrue(float.IsPositiveInfinity(f.Reach(p, 100, near, tooFast)), "too fast");
         }
 
         [Test]

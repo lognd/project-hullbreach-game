@@ -120,6 +120,8 @@ namespace Hullbreach.NetCode.Entities
             new Dictionary<uint, HullbreachNetCodeClient.ProjectileVisual>();
         uint _clientTick;
         string _lastMatchStatus;
+        Hullbreach.World.GravityField _planetScene;
+        uint _renderedPlanetSeed;
 
         protected override void OnCreate()
         {
@@ -187,6 +189,15 @@ namespace Hullbreach.NetCode.Entities
             }
 
             if (World.IsThinClient()) return;
+            var sceneGravity = Hullbreach.Game.GravityWorld.Field;
+            uint seed = _replica.PlanetLayoutSeed;
+            if (sceneGravity != null && (seed != 0 || _renderedPlanetSeed != 0)
+                && (!ReferenceEquals(sceneGravity, _planetScene) || seed != _renderedPlanetSeed))
+            {
+                Hullbreach.Game.GravityWorld.ApplyPlanetLayout(_replica.PredictionGravity);
+                _planetScene = sceneGravity;
+                _renderedPlanetSeed = seed;
+            }
             HullbreachNetCodeClient.LocalNetworkId = (ushort)networkId.Value;
 
             // Lobby connections intentionally carry no gameplay traffic. The

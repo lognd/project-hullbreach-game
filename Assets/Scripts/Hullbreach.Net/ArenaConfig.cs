@@ -152,6 +152,26 @@ namespace Hullbreach.Net
 
         // The constants ConfigureDemoArena used before they became configurable.
         // frob:doc docs/reference/hullbreach-net.md#arenaconfig
+        internal static float LayoutAngle(uint seed) => (seed >> 8) * (2f * math.PI / 16777216f);
+
+        internal static float2 Rotate(float2 value, float angle)
+        {
+            math.sincos(angle, out float sin, out float cos);
+            return new float2(value.x * cos - value.y * sin, value.x * sin + value.y * cos);
+        }
+
+        internal void PopulateGravity(GravityField field, uint seed)
+        {
+            field.Clear();
+            float angle = LayoutAngle(seed);
+            foreach (var config in Bodies)
+            {
+                GravityBody body = config.ToGravityBody();
+                body.Position = Bounds.Center + Rotate(body.Position - Bounds.Center, angle);
+                field.Add(body);
+            }
+        }
+
         public static ArenaConfig Defaults() => new ArenaConfig(
             new[]
             {

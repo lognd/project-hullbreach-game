@@ -44,6 +44,7 @@ namespace Hullbreach.NetCode.Entities
             {
                 TickRate = HullbreachNetCodeConstants.SimulationTickRate,
                 EmitPoseMessages = false,
+                RandomizePlanetLayout = true,
                 AsteroidFieldChance = 1f / 3f,
                 RequireReady = true, // a real build phase: the match starts when both players press READY
             };

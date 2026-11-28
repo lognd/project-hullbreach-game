@@ -462,20 +462,16 @@ namespace Hullbreach.Net
         // frob:doc docs/reference/hullbreach-net.md#serversimulation
         public void ConfigureDemoArena(ArenaConfig config)
         {
-            _gravity.Clear();
             Bounds = config.Bounds;
             Storm = config.Storm;
             PlanetCrash = config.Crash;
             foreach (var peerState in _peers.Values) peerState.Ship.PlanetCrash = PlanetCrash;
             Economy = config.Economy;
-            _stormCandidates = new float2[config.Bodies.Count];
-            for (int i = 0; i < _stormCandidates.Length; i++)
-                _stormCandidates[i] = new float2(config.Bodies[i].X, config.Bodies[i].Y);
             Log.Info("arena bounds radius=" + Bounds.Radius + " margin=" + Bounds.Margin
                 + " strength=" + Bounds.Strength);
-            foreach (ArenaBodyConfig body in config.Bodies) _gravity.Add(body.ToGravityBody());
-
             _arena = config;
+            PlanetLayoutSeed = 0;
+            LoadArenaPlanets();
             ArenaBodyConfig primary = config.Bodies[0];
             var center = new float2(primary.X, primary.Y);
             var peers = new List<int>(_peers.Keys);
@@ -498,20 +494,34 @@ namespace Hullbreach.Net
 
         // The arena last passed to ConfigureDemoArena; null when none was (tests that place ships themselves).
         ArenaConfig _arena;
+        public bool RandomizePlanetLayout { get; set; }
+        public uint PlanetLayoutSeed { get; private set; }
+
+        void LoadArenaPlanets()
+        {
+            _arena.PopulateGravity(_gravity, PlanetLayoutSeed);
+            _stormCandidates = new float2[_gravity.PermanentCount];
+            for (int i = 0; i < _stormCandidates.Length; i++)
+            {
+                _gravity.TryGetPermanent(i, out GravityBody body);
+                _stormCandidates[i] = body.Position;
+            }
+        }
 
         // Sets each listed peer's ship on its own spawn point, moving at ArenaConfig.SpawnVelocity (at rest when that is 0), far apart and facing each other (ArenaConfig.SpawnPose).
         // Run when the arena is configured and again as a match starts, because a ship that joined first sat wherever its
         // client put it through the build phase (the demo's joins were at the origin, a few units apart and falling at the planet).
         void PlaceAtMatchSpawns(List<int> sortedPeers)
         {
+            float angle = ArenaConfig.LayoutAngle(PlanetLayoutSeed);
             for (int i = 0; i < sortedPeers.Count; i++)
             {
                 if (!_peers.TryGetValue(sortedPeers[i], out PeerState state)) continue;
                 _arena.SpawnPose(i, sortedPeers.Count, out float2 position, out float rotation);
                 ShipBody ship = state.Ship;
-                ship.Position = position;
-                ship.Rotation = rotation;
-                ship.Velocity = _arena.SpawnVelocity(i, sortedPeers.Count);
+                ship.Position = Bounds.Center + ArenaConfig.Rotate(position - Bounds.Center, angle);
+                ship.Rotation = rotation + angle;
+                ship.Velocity = ArenaConfig.Rotate(_arena.SpawnVelocity(i, sortedPeers.Count), angle);
                 ship.AngularVelocity = 0f;
             }
         }
@@ -627,7 +637,6 @@ namespace Hullbreach.Net
             _tallies.Clear();
             foreach (int id in ids) _tallies[id] = new MatchTally { StartTick = _tickIndex };
             _matchStartTick = _tickIndex;
-            if (_arena != null && _arena.SpawnSeparation > 0f) PlaceAtMatchSpawns(ids);
             string queueId = _queueMatchId;
             _queueMatchId = null;
             Match = new MatchStateMachine(
@@ -635,8 +644,17 @@ namespace Hullbreach.Net
                 () => _tickIndex * (double)Dt, MatchFeed, queueId == null ? (Func<string>)null : () => queueId,
                 MatchLog, MatchTimeLimitSeconds);
             if (!Match.Start()) return;
+            if (_arena != null)
+            {
+                if (RandomizePlanetLayout)
+                {
+                    PlanetLayoutSeed = (StormSeedFor(Match.MatchId) ^ 0x2c1b3c6du) | 1u;
+                    LoadArenaPlanets();
+                }
+                if (_arena.SpawnSeparation > 0f) PlaceAtMatchSpawns(ids);
+            }
             _matchPeerA = ids[0]; _matchPeerB = ids[1];
-            if (RequireReady) AnnounceMatchStart(ids[0], ids[1]);
+            if (RequireReady || PlanetLayoutSeed != 0) AnnounceMatchStart(ids[0], ids[1]);
             StartStorm();
             StartEconomy();
         }
@@ -656,7 +674,7 @@ namespace Hullbreach.Net
                 return;
             }
             uint seed = StormSeedFor(Match.MatchId);
-            if (SelectAsteroidField(seed, config.GraceSeconds)) return;
+            if (SelectAsteroidField(seed)) return;
             _stormStartTick = _tickIndex;
             ActiveStorm = new StormZone(config, Bounds.Center, _stormCandidates, seed);
             _stormSeed = seed;
@@ -686,7 +704,7 @@ namespace Hullbreach.Net
         void SendLateJoinState(int peer)
         {
             if (!MatchIsRunning) return;
-            if (RequireReady) AnnounceMatchStart(_matchPeerA, _matchPeerB);
+            if (RequireReady || PlanetLayoutSeed != 0) AnnounceMatchStart(_matchPeerA, _matchPeerB);
             if (ActiveStorm != null) BroadcastStormStarted();
             if (_pickups != null)
                 foreach (Pickup p in _pickups.Active)
@@ -723,7 +741,7 @@ namespace Hullbreach.Net
         // frob:ticket 01M3DG5Y1NW8M51ENVBT7EVKQY
         void AnnounceMatchStart(int peerA, int peerB)
         {
-            var message = new MatchStarted(NextSequence(), peerA, peerB);
+            var message = new MatchStarted(NextSequence(), peerA, peerB, PlanetLayoutSeed);
             foreach (int peer in _peers.Keys)
             {
                 var buffer = new byte[MatchStarted.ByteSize];
@@ -1647,6 +1665,8 @@ namespace Hullbreach.Net
         readonly List<Asteroid> _asteroids = new List<Asteroid>();
         public IReadOnlyList<Asteroid> Asteroids => _asteroids;
         Unity.Mathematics.Random _asteroidRandom;
+        Unity.Mathematics.Random _asteroidRolls;
+        uint _nextAsteroidWave, _asteroidMatchEndTick;
         uint _nextAsteroidId, _nextAsteroidTick, _lastAsteroidTick;
         int _asteroidTarget;
 
@@ -1655,18 +1675,31 @@ namespace Hullbreach.Net
             _asteroids.Clear();
             AsteroidFieldSelected = false;
             _asteroidTarget = 0;
+            _nextAsteroidTick = _lastAsteroidTick = 0;
         }
 
         uint AsteroidTicks(float seconds) => (uint)Math.Ceiling(seconds * TickRate);
 
-        bool SelectAsteroidField(uint seed, float delay)
+        bool SelectAsteroidField(uint seed)
         {
             if (AsteroidFieldChance <= 0f) return false;
             _asteroidRandom = new Unity.Mathematics.Random((seed ^ 0x9e3779b9u) | 1u);
-            AsteroidFieldSelected = _asteroidRandom.NextFloat() < AsteroidFieldChance;
-            _nextAsteroidTick = _tickIndex + AsteroidTicks(delay);
-            _lastAsteroidTick = _nextAsteroidTick + AsteroidTicks(24f);
+            _asteroidRolls = new Unity.Mathematics.Random((seed ^ 0x85ebca6bu) | 1u);
+            _asteroidMatchEndTick = MatchTimeLimitSeconds > 0
+                ? (uint)Math.Min(uint.MaxValue, _tickIndex + Math.Ceiling(MatchTimeLimitSeconds * TickRate))
+                : uint.MaxValue;
+            _nextAsteroidWave = NextAsteroidWaveAfter(_tickIndex);
+            // Decide the hazard before announcing any storm or creating the pickup field.
+            AsteroidFieldSelected = _nextAsteroidWave != uint.MaxValue;
             return AsteroidFieldSelected;
+        }
+
+        uint NextAsteroidWaveAfter(uint tick)
+        {
+            uint minute = AsteroidTicks(60f);
+            for (ulong candidate = (ulong)tick + minute; candidate < _asteroidMatchEndTick; candidate += minute)
+                if (_asteroidRolls.NextFloat() < AsteroidFieldChance) return (uint)candidate;
+            return uint.MaxValue;
         }
 
         void SpawnAsteroid()
@@ -1707,6 +1740,12 @@ namespace Hullbreach.Net
                 _asteroids.RemoveAll(rock => rock.DestroyedTick == 0 || _tickIndex >= rock.ExpiryTick);
                 if (_asteroids.Count == 0) AsteroidFieldSelected = false;
                 return;
+            }
+            if (_tickIndex == _nextAsteroidWave)
+            {
+                _nextAsteroidTick = _tickIndex;
+                _lastAsteroidTick = _tickIndex + AsteroidTicks(24f);
+                _nextAsteroidWave = NextAsteroidWaveAfter(_tickIndex);
             }
             if (_tickIndex >= _nextAsteroidTick && _tickIndex < _lastAsteroidTick)
             {

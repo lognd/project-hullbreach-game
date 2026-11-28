@@ -304,13 +304,15 @@ namespace Hullbreach.Net
         // Gravity the predicted body feels; set it to the server's field so prediction matches.
         // frob:doc docs/reference/hullbreach-net.md#clientreplica
         public GravityField PredictionGravity { get; set; }
+        ArenaConfig _arena;
+        public uint PlanetLayoutSeed { get; private set; }
 
         // Gives the replica the arena the server was configured with (planets for the HUD, crash rules for prediction).
         public void UseArena(ArenaConfig arena)
         {
-            var field = new GravityField();
-            foreach (ArenaBodyConfig body in arena.Bodies) field.Add(body.ToGravityBody());
-            PredictionGravity = field;
+            _arena = arena;
+            PredictionGravity = new GravityField();
+            arena.PopulateGravity(PredictionGravity, PlanetLayoutSeed);
             PredictionPlanetCrash = arena.Crash;
         }
 
@@ -815,6 +817,14 @@ namespace Hullbreach.Net
                     var m = MatchStarted.Read(ref r);
                     if (r.Failed) return false;
                     MatchStartedPeers = (m.PeerA, m.PeerB);
+                    if (m.PlanetLayoutSeed != PlanetLayoutSeed)
+                    {
+                        PlanetLayoutSeed = m.PlanetLayoutSeed;
+                        _arena?.PopulateGravity(PredictionGravity, PlanetLayoutSeed);
+                        Storm = null;
+                        StormStart = null;
+                        Economy.ResetPickups();
+                    }
                     return true;
                 }
                 case MessageKind.PickupSpawned:

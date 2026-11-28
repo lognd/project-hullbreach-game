@@ -63,6 +63,21 @@ namespace Hullbreach.Game
         public static System.Collections.Generic.IReadOnlyList<PlanetSpec> Specs { get; private set; } = Array.Empty<PlanetSpec>();
         public static System.Collections.Generic.IReadOnlyList<SpriteRenderer> PlanetRenderers { get; private set; }
             = Array.Empty<SpriteRenderer>();
+        public static int PlanetLayoutRevision { get; private set; }
+
+        public static void ApplyPlanetLayout(GravityField layout)
+        {
+            if (Field == null || layout == null || ReferenceEquals(Field, layout)) return;
+            Field.Clear();
+            for (int i = 0; layout.TryGetPermanent(i, out GravityBody body); i++)
+            {
+                Field.Add(body);
+                if (i >= PlanetRenderers.Count || PlanetRenderers[i] == null) continue;
+                Transform planet = PlanetRenderers[i].transform;
+                planet.position = new Vector3(body.Position.x, body.Position.y, planet.position.z);
+            }
+            PlanetLayoutRevision++;
+        }
 
         // The field this instance published; OnDestroy only clears Field if it is still ours.
         GravityField _field;
@@ -89,6 +104,7 @@ namespace Hullbreach.Game
             Field = field;
             Specs = planets;
             PlanetRenderers = renderers;
+            PlanetLayoutRevision++;
         }
 
         // Temporary wells (projectile and gun wells) only expire when ticked;
@@ -106,6 +122,7 @@ namespace Hullbreach.Game
             Field = null;
             Specs = Array.Empty<PlanetSpec>();
             PlanetRenderers = Array.Empty<SpriteRenderer>();
+            PlanetLayoutRevision++;
         }
 
         SpriteRenderer SpawnDisc(PlanetSpec planet)

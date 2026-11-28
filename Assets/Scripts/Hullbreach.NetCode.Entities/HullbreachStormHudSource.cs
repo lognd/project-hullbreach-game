@@ -11,7 +11,7 @@ namespace Hullbreach.NetCode.Entities
     public sealed class HullbreachStormHudSource : MonoBehaviour, IStormHudSource
     {
         MinimapDisc[] _planets = Array.Empty<MinimapDisc>();
-        object _planetsFor;
+        int _planetLayoutRevision = -1;
         System.Collections.Generic.List<Hullbreach.Net.PickupView> _pickupViews;
         Vector2[] _pickupPos = new Vector2[24];
 
@@ -21,9 +21,9 @@ namespace Hullbreach.NetCode.Entities
             var replica = HullbreachNetCodeClient.Replica;
             if (replica == null || !HullbreachNetCodeClient.IsConnected) return false;
 
-            if (!ReferenceEquals(_planetsFor, GravityWorld.PlanetRenderers))
+            if (_planetLayoutRevision != GravityWorld.PlanetLayoutRevision)
             {
-                _planetsFor = GravityWorld.PlanetRenderers;
+                _planetLayoutRevision = GravityWorld.PlanetLayoutRevision;
                 _planets = StormHudPlanets.FromScene();
             }
             frame.Planets = _planets;
