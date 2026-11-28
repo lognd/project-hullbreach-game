@@ -619,6 +619,18 @@ namespace Hullbreach.Editor
             };
             foreach ((string field, string guid) in sprites)
                 Set(view, field, AssetDatabase.LoadAssetAtPath<Sprite>(AssetDatabase.GUIDToAssetPath(guid)));
+            var asteroidSprites = view.FindProperty("asteroidSprites");
+            var asteroidGuids = new[]
+            {
+                "b976b69243a37fe439d457abf513ebe2",
+                "d4d738e9268c9c147ad280bb4bab4702",
+                "68fbeeb5314f7f14bb5e15744a5293c1",
+                "aeec174f946667940bae6b0ce725f689",
+            };
+            asteroidSprites.arraySize = asteroidGuids.Length;
+            for (int i = 0; i < asteroidGuids.Length; i++)
+                asteroidSprites.GetArrayElementAtIndex(i).objectReferenceValue =
+                    AssetDatabase.LoadAssetAtPath<Sprite>(AssetDatabase.GUIDToAssetPath(asteroidGuids[i]));
             view.ApplyModifiedPropertiesWithoutUndo();
         }
 

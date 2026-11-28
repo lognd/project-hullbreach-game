@@ -61,6 +61,8 @@ namespace Hullbreach.Game
 
         // The authored planets of the live GravityWorld (colours for the minimap); empty when none.
         public static System.Collections.Generic.IReadOnlyList<PlanetSpec> Specs { get; private set; } = Array.Empty<PlanetSpec>();
+        public static System.Collections.Generic.IReadOnlyList<SpriteRenderer> PlanetRenderers { get; private set; }
+            = Array.Empty<SpriteRenderer>();
 
         // The field this instance published; OnDestroy only clears Field if it is still ours.
         GravityField _field;
@@ -68,8 +70,10 @@ namespace Hullbreach.Game
         void Awake()
         {
             var field = new GravityField();
-            foreach (var planet in planets)
+            var renderers = new SpriteRenderer[planets.Length];
+            for (int i = 0; i < planets.Length; i++)
             {
+                var planet = planets[i];
                 // A freshly-resized array serializes softRadiusFactor as 0,
                 // so treat <= 0 as "use the default factor".
                 float factor = planet.softRadiusFactor > 0f
@@ -79,11 +83,12 @@ namespace Hullbreach.Game
 
                 field.Add(new GravityBody(new float2(planet.position.x, planet.position.y),
                                            planet.mu, planet.radius, surfaceRestitution, softRadius));
-                SpawnDisc(planet);
+                renderers[i] = SpawnDisc(planet);
             }
             _field = field;
             Field = field;
             Specs = planets;
+            PlanetRenderers = renderers;
         }
 
         // Temporary wells (projectile and gun wells) only expire when ticked;
@@ -97,10 +102,13 @@ namespace Hullbreach.Game
         {
             // Only clear the static if we are the instance that set it,
             // so tearing down an unrelated one cannot blank a live field.
-            if (_field != null && ReferenceEquals(Field, _field)) { Field = null; Specs = Array.Empty<PlanetSpec>(); }
+            if (_field == null || !ReferenceEquals(Field, _field)) return;
+            Field = null;
+            Specs = Array.Empty<PlanetSpec>();
+            PlanetRenderers = Array.Empty<SpriteRenderer>();
         }
 
-        void SpawnDisc(PlanetSpec planet)
+        SpriteRenderer SpawnDisc(PlanetSpec planet)
         {
             var go = new GameObject($"Planet_{planet.position}");
             go.transform.SetParent(transform, false);
@@ -113,6 +121,7 @@ namespace Hullbreach.Game
             //11.5 for default knob graphic
             sr.transform.localScale = new Vector3(planet.radius * planet.spriteScale, planet.radius * planet.spriteScale, 1f);
             sr.sortingOrder = -10;
+            return sr;
         }
     }
 }

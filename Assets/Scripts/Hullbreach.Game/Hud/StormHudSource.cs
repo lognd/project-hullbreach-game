@@ -42,6 +42,20 @@ namespace Hullbreach.Game
     // Shared by both sources: the same radar discs from a gravity field's bodies.
     public static class StormHudPlanets
     {
+        public static MinimapDisc[] FromScene()
+        {
+            var planets = new System.Collections.Generic.List<MinimapDisc>();
+            foreach (var renderer in GravityWorld.PlanetRenderers)
+            {
+                if (renderer == null || renderer.sprite == null) continue;
+                Bounds bounds = renderer.bounds;
+                Color32 color = renderer.color;
+                planets.Add(new MinimapDisc(bounds.center.x, bounds.center.y,
+                    Mathf.Max(bounds.extents.x, bounds.extents.y), color.r, color.g, color.b));
+            }
+            return planets.ToArray();
+        }
+
         static readonly Color32[] Palette =
         {
             new Color32(120, 150, 220, 255), new Color32(210, 150, 90, 255), new Color32(120, 200, 140, 255),

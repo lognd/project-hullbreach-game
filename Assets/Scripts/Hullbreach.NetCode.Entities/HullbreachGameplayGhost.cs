@@ -8,6 +8,7 @@ namespace Hullbreach.NetCode.Entities
     {
         Ship = 1,
         Projectile = 2,
+        Asteroid = 3,
     }
 
     /// <summary>Interpolated server-authoritative motion replicated by the ghost snapshot stream.</summary>
@@ -36,6 +37,7 @@ namespace Hullbreach.NetCode.Entities
         [GhostField(Quantization = 1000)] public float2 MuzzleOrigin;
         [GhostField(Quantization = 1000)] public float2 MuzzleDirection;
         [GhostField] public uint SpawnTick;
+        [GhostField] public uint DestroyedTick;
         [GhostField] public bool IsCharged;
         [GhostField(Quantization = 100)] public float ChargeFraction;
         [GhostField(Quantization = 100)] public float2 ExhaustThrottle;

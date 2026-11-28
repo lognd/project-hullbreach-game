@@ -646,6 +646,7 @@ namespace Hullbreach.Net
         void StartStorm()
         {
             ActiveStorm = null;
+            ResetAsteroidField();
             if (!StormEnabled) return;
             StormConfig config = Storm.WithTickRate(TickRate);
             string problem = config.Validate();
@@ -655,6 +656,7 @@ namespace Hullbreach.Net
                 return;
             }
             uint seed = StormSeedFor(Match.MatchId);
+            if (SelectAsteroidField(seed, config.GraceSeconds)) return;
             _stormStartTick = _tickIndex;
             ActiveStorm = new StormZone(config, Bounds.Center, _stormCandidates, seed);
             _stormSeed = seed;
@@ -934,6 +936,7 @@ namespace Hullbreach.Net
             TimeoutStalePeers(dt);
             ExpireHeldPeers();
             _gravity.Tick(dt);
+            StepAsteroids(dt);
             StepProjectiles(dt);
 
             var peerIds = new List<int>(_peers.Keys);
@@ -1191,11 +1194,15 @@ namespace Hullbreach.Net
             for (int i = _projectiles.Count - 1; i >= 0; i--)
             {
                 var p = _projectiles[i];
+                float2 previous = p.Position;
                 p.Velocity += _gravity.AccelerationAt(p.Position) * dt;
                 p.Position += p.Velocity * dt;
                 p.LifeRemaining -= dt;
 
                 if (p.LifeRemaining <= 0f) { _projectiles.RemoveAt(i); continue; }
+
+                if (TryHitAsteroid(previous, p.Position, p.Spec.Radius, p.Spec.Damage))
+                { _projectiles.RemoveAt(i); continue; }
 
                 // Shots that outrun the storm hard limit are gone for good rather than orbiting forever.
                 if (ActiveStorm != null && MatchIsRunning
@@ -1221,15 +1228,18 @@ namespace Hullbreach.Net
         }
 
         bool TryHitAnyShip(ProjectileBody p, out int peer, out int key)
+            => TryHitAnyShip(p.Position, p.Spec.Radius, p.OwnerPeer, out peer, out key);
+
+        bool TryHitAnyShip(float2 position, float radius, int owner, out int peer, out int key)
         {
             var peers = new List<int>(_peers.Keys);
             peers.Sort();
             foreach (int candidate in peers)
             {
-                if (candidate == p.OwnerPeer) continue;
+                if (candidate == owner) continue;
                 var defender = _peers[candidate].Ship;
                 float margin = Tolerance.MarginFor(math.length(defender.Velocity), _peers[candidate].Trust.Value);
-                if (ProjectileHitTest.TryHitShipCell(defender, p.Position, p.Spec.Radius, margin, out int k))
+                if (ProjectileHitTest.TryHitShipCell(defender, position, radius, margin, out int k))
                 {
                     peer = candidate;
                     key = k;
@@ -1265,19 +1275,29 @@ namespace Hullbreach.Net
 
         void ApplyProjectileImpact(int peer, int key, ProjectileBody p)
         {
+            ApplyImpact(peer, key, p.Position, p.Velocity, p.Spec.Impulse, p.Spec.Damage, p.OwnerPeer);
+            if (p.Spec.Kind == ProjectileKind.GravityWell)
+            {
+                var body = new GravityBody(p.Position, p.Spec.Well.Mu, p.Spec.Well.Radius, 0.3f);
+                _sink.AddTemporaryGravity(body, p.Spec.Well.Seconds);
+            }
+        }
+
+        void ApplyImpact(int peer, int key, float2 position, float2 velocity, float impulse, int damage, int owner)
+        {
             var state = _peers[peer];
             var grid = state.Ship.Grid;
             if (!grid.TryGet(key, out var block)) return;
 
-            // Same shove the Unity-side Projectile applies, so both paths agree.
-            float speed = math.length(p.Velocity);
+            // Apply a shove along the incoming object's travel direction.
+            float speed = math.length(velocity);
             if (speed > 1e-6f)
-                state.Ship.ApplyImpulseAtWorldPoint(p.Position, p.Velocity / speed * p.Spec.Impulse);
+                state.Ship.ApplyImpulseAtWorldPoint(position, velocity / speed * impulse);
 
-            int hit = ScaledImpactDamage(block.TypeId, p.Spec.Damage);
+            int hit = ScaledImpactDamage(block.TypeId, damage);
             int newDamage = math.min(255, block.Damage + hit);
             bool destroyed = newDamage >= 255 && key != grid.CoreKeyOrDefault();
-            Tally(p.OwnerPeer, newDamage - block.Damage, destroyed ? 1 : 0, 0);
+            Tally(owner, newDamage - block.Damage, destroyed ? 1 : 0, 0);
 
             if (destroyed)
             {
@@ -1289,7 +1309,7 @@ namespace Hullbreach.Net
                 BroadcastReliable(evt);
                 // Blocks stranded by this kill count as the shooter's destroyed blocks too.
                 // frob:ticket 01M6WVK2JM5FA72DD850NKNZP7
-                Tally(p.OwnerPeer, 0, ResolveDetachAfterDestruction(peer, state), 0);
+                Tally(owner, 0, ResolveDetachAfterDestruction(peer, state), 0);
             }
             else
             {
@@ -1297,12 +1317,6 @@ namespace Hullbreach.Net
                 BlockKey.Unpack(key, out int x, out int y);
                 var evt = new BlockDamaged(NextSequence(), state.NetId, (sbyte)x, (sbyte)y, (byte)newDamage);
                 BroadcastReliable(evt);
-            }
-
-            if (p.Spec.Kind == ProjectileKind.GravityWell)
-            {
-                var body = new GravityBody(p.Position, p.Spec.Well.Mu, p.Spec.Well.Radius, 0.3f);
-                _sink.AddTemporaryGravity(body, p.Spec.Well.Seconds);
             }
         }
 
@@ -1611,6 +1625,164 @@ namespace Hullbreach.Net
                     return list;
                 }
             }
+        }
+
+        public float AsteroidFieldChance { get; set; }
+        public bool AsteroidFieldSelected { get; private set; }
+
+        public sealed class Asteroid
+        {
+            public uint Id { get; internal set; }
+            public byte Variant { get; internal set; }
+            public float2 Position { get; internal set; }
+            public float Rotation { get; internal set; }
+            public float Radius { get; internal set; }
+            public uint DestroyedTick { get; internal set; }
+            internal float2 Velocity;
+            internal float Spin;
+            internal int Health;
+            internal uint ExpiryTick;
+        }
+
+        readonly List<Asteroid> _asteroids = new List<Asteroid>();
+        public IReadOnlyList<Asteroid> Asteroids => _asteroids;
+        Unity.Mathematics.Random _asteroidRandom;
+        uint _nextAsteroidId, _nextAsteroidTick, _lastAsteroidTick;
+        int _asteroidTarget;
+
+        void ResetAsteroidField()
+        {
+            _asteroids.Clear();
+            AsteroidFieldSelected = false;
+            _asteroidTarget = 0;
+        }
+
+        uint AsteroidTicks(float seconds) => (uint)Math.Ceiling(seconds * TickRate);
+
+        bool SelectAsteroidField(uint seed, float delay)
+        {
+            if (AsteroidFieldChance <= 0f) return false;
+            _asteroidRandom = new Unity.Mathematics.Random((seed ^ 0x9e3779b9u) | 1u);
+            AsteroidFieldSelected = _asteroidRandom.NextFloat() < AsteroidFieldChance;
+            _nextAsteroidTick = _tickIndex + AsteroidTicks(delay);
+            _lastAsteroidTick = _nextAsteroidTick + AsteroidTicks(24f);
+            return AsteroidFieldSelected;
+        }
+
+        void SpawnAsteroid()
+        {
+            var targets = new List<int>(_peers.Keys);
+            targets.Sort();
+            if (targets.Count == 0) return;
+            var target = _peers[targets[_asteroidTarget++ % targets.Count]].Ship;
+            float angle = _asteroidRandom.NextFloat(0f, 2f * math.PI);
+            var direction = new float2(math.cos(angle), math.sin(angle));
+            var side = new float2(-direction.y, direction.x);
+            float2 aim = target.Position + target.Velocity * 1.4f + side * _asteroidRandom.NextFloat(-4f, 4f);
+            float2 position = aim - direction * 25f;
+            byte variant = (byte)_asteroidRandom.NextInt(4);
+            float radius = variant == 0 ? 0.7f : variant == 3 ? 1.35f : 1f;
+            if (_gravity.TryContact(position, radius, out _, out _, out _)) return;
+
+            _asteroids.Add(new Asteroid
+            {
+                Id = ++_nextAsteroidId,
+                Variant = variant,
+                Position = position,
+                Velocity = direction * _asteroidRandom.NextFloat(8f, 13f),
+                Rotation = angle,
+                Spin = _asteroidRandom.NextFloat(-1.8f, 1.8f),
+                Radius = radius,
+                Health = variant == 0 ? 70 : variant == 3 ? 145 : 95,
+                ExpiryTick = _tickIndex + AsteroidTicks(7f),
+            });
+        }
+
+        void StepAsteroids(float dt)
+        {
+            if (!AsteroidFieldSelected) return;
+            if (!MatchIsRunning)
+            {
+                // A match-ending impact still needs to replicate its breakup.
+                _asteroids.RemoveAll(rock => rock.DestroyedTick == 0 || _tickIndex >= rock.ExpiryTick);
+                if (_asteroids.Count == 0) AsteroidFieldSelected = false;
+                return;
+            }
+            if (_tickIndex >= _nextAsteroidTick && _tickIndex < _lastAsteroidTick)
+            {
+                SpawnAsteroid();
+                _nextAsteroidTick = _tickIndex + AsteroidTicks(0.85f);
+            }
+
+            for (int i = _asteroids.Count - 1; i >= 0; i--)
+            {
+                var rock = _asteroids[i];
+                if (_tickIndex >= rock.ExpiryTick) { _asteroids.RemoveAt(i); continue; }
+                if (rock.DestroyedTick != 0) continue;
+                rock.Position += rock.Velocity * dt;
+                rock.Rotation += rock.Spin * dt;
+                if (_gravity.TryContact(rock.Position, rock.Radius, out _, out _, out _))
+                    BreakAsteroid(rock);
+                else if (TryHitAnyShip(rock.Position, rock.Radius, -1, out int peer, out int key))
+                {
+                    ApplyImpact(peer, key, rock.Position, rock.Velocity, 5f * rock.Radius,
+                        (int)(55f * rock.Radius), -1);
+                    BreakAsteroid(rock);
+                }
+            }
+
+            for (int i = 0; i < _asteroids.Count; i++)
+            {
+                var first = _asteroids[i];
+                if (first.DestroyedTick != 0) continue;
+                for (int j = i + 1; j < _asteroids.Count; j++)
+                {
+                    var second = _asteroids[j];
+                    float reach = first.Radius + second.Radius;
+                    if (second.DestroyedTick != 0 || math.distancesq(first.Position, second.Position) > reach * reach) continue;
+                    BreakAsteroid(first);
+                    BreakAsteroid(second);
+                    break;
+                }
+            }
+        }
+
+        bool TryHitAsteroid(float2 from, float2 to, float radius, int damage)
+        {
+            Asteroid hit = null;
+            float firstContact = float.PositiveInfinity;
+            float2 segment = to - from;
+            float lengthSquared = math.lengthsq(segment);
+            foreach (var rock in _asteroids)
+            {
+                if (rock.DestroyedTick != 0) continue;
+                float reach = rock.Radius + radius;
+                float2 offset = from - rock.Position;
+                float c = math.lengthsq(offset) - reach * reach;
+                float contact = 0f;
+                if (c > 0f)
+                {
+                    if (lengthSquared <= 0f) continue;
+                    float b = math.dot(offset, segment);
+                    float discriminant = b * b - lengthSquared * c;
+                    if (b >= 0f || discriminant < 0f) continue;
+                    contact = (-b - math.sqrt(discriminant)) / lengthSquared;
+                }
+                if (contact > 1f || contact >= firstContact) continue;
+                firstContact = contact;
+                hit = rock;
+            }
+            if (hit == null) return false;
+            hit.Health -= damage;
+            if (hit.Health <= 0) BreakAsteroid(hit);
+            return true;
+        }
+
+        void BreakAsteroid(Asteroid rock)
+        {
+            rock.DestroyedTick = _tickIndex;
+            // Leave time for clients to receive the final pose and play the breakup once.
+            rock.ExpiryTick = _tickIndex + AsteroidTicks(0.9f);
         }
     }
 

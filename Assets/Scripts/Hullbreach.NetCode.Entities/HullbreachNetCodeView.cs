@@ -27,6 +27,12 @@ namespace Hullbreach.NetCode.Entities
 
         [Header("Projectile")]
         [SerializeField] Sprite projectileSprite;
+        [SerializeField] Sprite[] asteroidSprites;
+
+        readonly Dictionary<uint, SpriteRenderer> _asteroidVisuals = new Dictionary<uint, SpriteRenderer>();
+        readonly HashSet<uint> _brokenAsteroids = new HashSet<uint>();
+        readonly List<uint> _staleAsteroids = new List<uint>();
+        bool _asteroidFieldAnnounced;
 
         struct BlockVisual
         {
@@ -150,6 +156,58 @@ namespace Hullbreach.NetCode.Entities
             }
 
             UpdateProjectiles();
+            UpdateAsteroids();
+        }
+
+        void UpdateAsteroids()
+        {
+            var asteroids = HullbreachNetCodeClient.Asteroids;
+            if (!_asteroidFieldAnnounced && asteroids.Count > 0)
+            {
+                _asteroidFieldAnnounced = true;
+                HullbreachMatchHudView.Feed.Push("ASTEROID FIELD — incoming debris", Hullbreach.Hud.HudColor.WarningStrainYellow, Time.unscaledTime);
+            }
+
+            foreach (var pair in asteroids)
+            {
+                var pose = pair.Value;
+                var position = new Vector3(pose.Position.x, pose.Position.y, -0.05f);
+                if (pose.DestroyedTick != 0)
+                {
+                    bool wasVisible = _asteroidVisuals.Remove(pair.Key, out var old);
+                    if (old != null) Destroy(old.gameObject);
+                    if (_brokenAsteroids.Add(pair.Key) && (wasVisible || pose.SimTick - pose.DestroyedTick <= 15))
+                        FeelFx.AsteroidBreak(position, pose.Radius);
+                    continue;
+                }
+                if (!_asteroidVisuals.TryGetValue(pair.Key, out var renderer))
+                {
+                    var rock = new GameObject($"Asteroid[{pair.Key}]");
+                    rock.transform.SetParent(transform, false);
+                    renderer = rock.AddComponent<SpriteRenderer>();
+                    renderer.sprite = asteroidSprites != null && pose.Skin < asteroidSprites.Length
+                        ? asteroidSprites[pose.Skin] : null;
+                    if (renderer.sprite == null)
+                    {
+                        renderer.sprite = FallbackSprite();
+                        renderer.color = new Color(0.55f, 0.46f, 0.39f);
+                    }
+                    float diameter = Mathf.Max(renderer.sprite.bounds.size.x, renderer.sprite.bounds.size.y);
+                    rock.transform.localScale = Vector3.one * (2f * pose.Radius / diameter);
+                    _asteroidVisuals.Add(pair.Key, renderer);
+                }
+                renderer.transform.SetPositionAndRotation(position, Quaternion.Euler(0f, 0f, pose.Rotation * Mathf.Rad2Deg));
+            }
+
+            _staleAsteroids.Clear();
+            foreach (var pair in _asteroidVisuals)
+                if (!asteroids.ContainsKey(pair.Key)) _staleAsteroids.Add(pair.Key);
+            foreach (uint id in _staleAsteroids)
+            {
+                Destroy(_asteroidVisuals[id].gameObject);
+                _asteroidVisuals.Remove(id);
+            }
+            _brokenAsteroids.RemoveWhere(id => !asteroids.ContainsKey(id));
         }
 
         Sprite SpriteForType(byte typeId)
@@ -293,6 +351,9 @@ namespace Hullbreach.NetCode.Entities
 
         void OnDestroy()
         {
+            foreach (var renderer in _asteroidVisuals.Values)
+                if (renderer != null) Destroy(renderer.gameObject);
+
             foreach (BlockVisual visual in _visuals.Values)
             {
                 if (visual.Root != null)

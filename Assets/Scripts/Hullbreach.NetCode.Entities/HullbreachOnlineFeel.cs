@@ -15,7 +15,6 @@ namespace Hullbreach.NetCode.Entities
     /// </summary>
     public sealed class HullbreachOnlineFeel : MonoBehaviour
     {
-        readonly Dictionary<(ushort, int), byte> _damage = new Dictionary<(ushort, int), byte>();
         readonly HashSet<uint> _seenProjectiles = new HashSet<uint>();
         readonly List<uint> _scratch = new List<uint>();
         bool _hud;
@@ -43,7 +42,7 @@ namespace Hullbreach.NetCode.Entities
             var replica = HullbreachNetCodeClient.Replica;
             if (replica == null || !HullbreachNetworkGameplayController.Active || !HullbreachNetCodeClient.IsConnected)
             {
-                _damage.Clear(); _seenProjectiles.Clear(); _hud = false; _nextCoreHitNotice = 0f;
+                _seenProjectiles.Clear(); _hud = false; _nextCoreHitNotice = 0f;
                 return;
             }
 
@@ -77,7 +76,7 @@ namespace Hullbreach.NetCode.Entities
                             _nextCoreHitNotice = Time.unscaledTime + 0.6f;
                             HullbreachMatchHudView.Feed.Push(mine ? "YOUR CORE HIT" : "ENEMY CORE HIT", mine ? Hullbreach.Hud.HudColor.WarningCriticalRed : Hullbreach.Hud.HudColor.ReverseGreen, Time.unscaledTime);
                         }
-                        FeelFx.Impact(pos, -dir, DamageDealt(replica, evt), mine);
+                        FeelFx.Impact(pos, -dir, evt.Amount, mine);
                         break;
                     case ReplicaEventKind.BlockDestroyed:
                         // Before the match a destroyed block is the builder or a starter-ship swap taking blocks off, not damage.
@@ -87,18 +86,16 @@ namespace Hullbreach.NetCode.Entities
                         break;
                     case ReplicaEventKind.BlockPlaced:
                         if (mine) HullbreachTrialProbe.BlocksPlaced++;
-                        FeelFx.PlayClick();
+                        FeelFx.Construction(pos, evt.Amount > 0 ? "Constructing" : "Built");
+                        break;
+                    case ReplicaEventKind.BlockConstructed:
+                        FeelFx.Construction(pos, $"+{evt.Amount}");
                         break;
                     case ReplicaEventKind.PowerupApplied:
                         FeelFx.PlayClick();
                         break;
                 }
             }
-
-            // Remember every block's damage so the next BlockDamaged can say how much it was.
-            foreach (var shipPair in replica.Ships)
-                foreach (var block in shipPair.Value.Grid.All)
-                    _damage[(shipPair.Key, block.Key)] = block.Value.Damage;
 
             var projectiles = HullbreachNetCodeClient.Projectiles;
             if (projectiles == null) return;
@@ -123,12 +120,5 @@ namespace Hullbreach.NetCode.Entities
         static bool IsCore(ClientReplica replica, ReplicaEvent evt) =>
             replica.Ships.TryGetValue(evt.NetId, out ShipBody ship) && ship.Grid.TryGet(BlockKey.Pack(evt.X, evt.Y), out Block block) && block.TypeId == BlockTypes.Core;
 
-        float DamageDealt(ClientReplica replica, ReplicaEvent evt)
-        {
-            if (!replica.Ships.TryGetValue(evt.NetId, out ShipBody ship)) return 25f;
-            int key = BlockKey.Pack(evt.X, evt.Y);
-            if (!ship.Grid.TryGet(key, out Block block)) return 25f;
-            return _damage.TryGetValue((evt.NetId, key), out byte before) && block.Damage > before ? block.Damage - before : 25f;
-        }
     }
 }

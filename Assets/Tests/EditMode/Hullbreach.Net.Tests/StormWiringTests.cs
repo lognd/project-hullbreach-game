@@ -45,6 +45,54 @@ namespace Hullbreach.Net.Tests
         }
 
         [Test]
+        public void AsteroidField_ReplacesStormAfterTheGracePeriod_AndExpires()
+        {
+            var (server, _) = Arena(new StormConfig(50f, 100f, 1f, 0.1f, 20f, 200f,
+                new[] { new StormPhase(20f, 1f, 0f, 10f) }));
+            server.AsteroidFieldChance = 1f;
+            server.Join(1, Ship(Core()));
+            server.Join(2, Ship(Core()));
+            server.Ships[2].Position = new float2(60f, 0f);
+            Assert.That(server.ActiveStorm, Is.Null);
+            Run(server, 49);
+            Assert.That(server.Asteroids, Is.Empty);
+            server.Tick();
+            Assert.That(server.Asteroids.Count, Is.EqualTo(1));
+            Run(server, 1550);
+            Assert.That(server.Asteroids, Is.Empty);
+            Assert.That(server.ActiveStorm, Is.Null);
+        }
+
+        [Test]
+        public void Asteroids_BreakOnSweptProjectileHit_AndDamageAShipOnContact()
+        {
+            var (server, _) = Arena(ShortStorm());
+            server.AsteroidFieldChance = 1f;
+            server.Join(1, Ship(Core(), Plain(1)));
+            server.Join(2, Ship(Core()));
+            var shooter = server.Ships[1];
+            var target = server.Ships[2];
+            target.Position = new float2(60f, 0f);
+            server.Tick();
+            var rock = server.Asteroids[0];
+            shooter.Position = rock.Position - new float2(0.5f, 4f);
+            shooter.Projectile = new Hullbreach.Ship.ProjectileSpec(300f, 0f, 90, 3f, 0.1f);
+            server.SetInput(1, InputMessage.FromFloats(1, 1, 0f, 0f, true));
+            server.Tick();
+            server.Tick();
+            Assert.That(rock.DestroyedTick, Is.Not.Zero);
+            Assert.That(server.Projectiles, Is.Empty);
+
+            Run(server, 42);
+            var incoming = server.Asteroids[server.Asteroids.Count - 1];
+            Assert.That(incoming.Id, Is.Not.EqualTo(rock.Id));
+            target.Position = incoming.Position - new float2(0.5f, 0.5f);
+            server.Tick();
+            Assert.That(incoming.DestroyedTick, Is.Not.Zero);
+            Assert.That(Damage(server, 2, 0, 0), Is.GreaterThan(0));
+        }
+
+        [Test]
         public void ShipOutsideTheRing_TakesDamage_AndShipInsideDoesNot()
         {
             var (server, _) = Arena(ShortStorm());

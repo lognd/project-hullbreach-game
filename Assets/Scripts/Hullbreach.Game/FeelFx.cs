@@ -61,6 +61,19 @@ namespace Hullbreach.Game
             if (f != null) f.UpdateChargeAudio(progress);
         }
 
+        public static void AsteroidBreak(Vector2 position, float radius)
+        {
+            var fx = I;
+            if (fx == null || !fx._s.HitEffects) return;
+            for (int i = 0; i < 12; i++)
+            {
+                Vector2 velocity = Random.insideUnitCircle * (6f + radius * 3f);
+                float size = radius * Random.Range(0.12f, 0.32f);
+                Color color = Color.Lerp(new Color(0.44f, 0.38f, 0.34f), new Color(1f, 0.74f, 0.39f), Random.value);
+                fx.Spark(position, velocity, Random.Range(0.3f, 0.65f), size, color);
+            }
+        }
+
         public static void AddShake(float trauma)
         {
             var f = I;
@@ -118,6 +131,12 @@ namespace Hullbreach.Game
             var f = I; if (f != null) f.Play(f._click, 0.45f, 1f);
         }
 
+        public static void Construction(Vector2 pos, string text)
+        {
+            var fx = I;
+            if (fx != null) fx.ShowConstruction(pos, text);
+        }
+
         // ---- state ----
 
         GameSettings _s = new GameSettings();
@@ -145,6 +164,8 @@ namespace Hullbreach.Game
         AudioSource _chargeAudio;
         bool _chargeActive;
         AudioClip _cannon, _hit, _beep, _alarm, _click, _thrustClip;
+        AudioClip _construction;
+        float _nextConstructionSound;
         float _nextHitSfx, _nextImpactFx, _nextAlarm, _nextCoreFlash;
         GameObject _muzzlePrefab;
 
@@ -186,6 +207,7 @@ namespace Hullbreach.Game
             _beep = Clip("fx_storm_beep", ProceduralAudio.StormBeep());
             _alarm = Clip("fx_core_alarm", ProceduralAudio.CoreAlarm());
             _click = Clip("fx_click", ProceduralAudio.Click());
+            _construction = Clip("fx_construction", ProceduralAudio.Construction());
             _thrustClip = Clip("fx_thrust", ProceduralAudio.ThrusterLoop());
             _thrust = gameObject.AddComponent<AudioSource>();
             _thrust.clip = _thrustClip; _thrust.loop = true; _thrust.spatialBlend = 0f; _thrust.volume = 0f; _thrust.playOnAwake = false;
@@ -282,6 +304,24 @@ namespace Hullbreach.Game
         {
             if (_fx.Count >= MaxFx) return false;
             _fx.Add(f); return true;
+        }
+
+        void ShowConstruction(Vector2 pos, string text)
+        {
+            float now = Time.unscaledTime;
+            if (now >= _nextConstructionSound)
+            {
+                _nextConstructionSound = now + 0.12f;
+                Play(_construction, 0.35f, 1f);
+            }
+            if (!_s.HitEffects || _fx.Count >= MaxFx) return;
+            var t = GetText();
+            t.position = pos + Vector2.up * 0.65f;
+            t.localScale = Vector3.one;
+            var tm = t.GetComponent<TextMesh>();
+            tm.text = text;
+            tm.color = new Color(0.36f, 1f, 0.54f);
+            Spawn(new Fx { T = t, Text = tm, Vel = Vector2.up * 1.9f, Life = 0.7f, Color = tm.color, Alive = true, Drag = 2f });
         }
 
         void Spark(Vector2 pos, Vector2 vel, float life, float size, Color c)

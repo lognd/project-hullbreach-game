@@ -804,7 +804,9 @@ namespace Hullbreach.Net
         public readonly byte Mods;
 
         // frob:doc docs/reference/hullbreach-net.md#blockplaced
-        public BlockPlaced(uint sequence, ushort netId, sbyte x, sbyte y, byte typeId, byte mods)
+        public readonly byte InitialDamage;
+
+        public BlockPlaced(uint sequence, ushort netId, sbyte x, sbyte y, byte typeId, byte mods, byte initialDamage = 0)
         {
             Sequence = sequence;
             NetId = netId;
@@ -812,6 +814,7 @@ namespace Hullbreach.Net
             Y = y;
             TypeId = typeId;
             Mods = mods;
+            InitialDamage = initialDamage;
         }
 
         // frob:doc docs/reference/hullbreach-net.md#blockplaced
@@ -824,6 +827,7 @@ namespace Hullbreach.Net
             w.WriteI8(Y);
             w.WriteU8(TypeId);
             w.WriteU8(Mods);
+            if (InitialDamage > 0) w.WriteU8(InitialDamage);
         }
 
         // frob:doc docs/reference/hullbreach-net.md#blockplaced
@@ -836,7 +840,7 @@ namespace Hullbreach.Net
             sbyte y = r.ReadI8();
             byte typeId = r.ReadU8();
             byte mods = r.ReadU8();
-            return new BlockPlaced(seq, netId, x, y, typeId, mods);
+            return new BlockPlaced(seq, netId, x, y, typeId, mods, r.Remaining > 0 ? r.ReadU8() : (byte)0);
         }
     }
 

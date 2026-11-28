@@ -45,6 +45,7 @@ namespace Hullbreach.NetCode.Entities
         /// <summary>ShipSkins id per ship (net id), from the ghost stream; absent means the default look.</summary>
         public static readonly Dictionary<ushort, byte> ShipSkinIds = new Dictionary<ushort, byte>();
         internal static readonly Dictionary<ushort, float2> ExhaustThrottles = new Dictionary<ushort, float2>();
+        internal static readonly Dictionary<uint, HullbreachGhostPose> Asteroids = new Dictionary<uint, HullbreachGhostPose>();
         public static IReadOnlyDictionary<uint, ProjectileVisual> Projectiles { get; internal set; }
         // Test hook (Play Mode scripts): replaces the keyboard while flying. Null = real input.
         public static ShipInput? ScriptedInput;
@@ -154,6 +155,7 @@ namespace Hullbreach.NetCode.Entities
                 HullbreachNetCodeClient.LocalChargeFraction = 0f;
                 HullbreachNetCodeClient.ShipSkinIds.Clear();
                 HullbreachNetCodeClient.ExhaustThrottles.Clear();
+                HullbreachNetCodeClient.Asteroids.Clear();
                 HullbreachNetCodeClient.Projectiles = null;
             }
             _pending.Clear();
@@ -271,6 +273,7 @@ namespace Hullbreach.NetCode.Entities
 
             using var poses = _ghostQuery.ToComponentDataArray<HullbreachGhostPose>(Allocator.Temp);
             HullbreachNetCodeClient.ExhaustThrottles.Clear();
+            HullbreachNetCodeClient.Asteroids.Clear();
             HullbreachNetCodeClient.LocalChargeFraction = 0f;
             var liveProjectiles = new HashSet<uint>();
             for (int i = 0; i < poses.Length; i++)
@@ -286,6 +289,8 @@ namespace Hullbreach.NetCode.Entities
                     _replica.ApplyGhostPose(pose.NetId, pose.Position, pose.Rotation,
                         pose.Velocity, pose.AngularVelocity, _clientTick);
                 }
+                else if (pose.Kind == (byte)HullbreachGhostKind.Asteroid)
+                    HullbreachNetCodeClient.Asteroids[pose.SimulationId] = pose;
                 else if (pose.Kind == (byte)HullbreachGhostKind.Projectile)
                 {
                     liveProjectiles.Add(pose.SimulationId);

@@ -20,6 +20,7 @@ namespace Hullbreach.Net
         PowerupApplied,
         GravityWellSpawned,
         ShipRemoved,
+        BlockConstructed,
     }
 
     // What ApplyReceived/ApplyReliable did with one payload; wire data never
@@ -58,15 +59,17 @@ namespace Hullbreach.Net
 
         // frob:doc docs/reference/hullbreach-net.md#replicaevent
         public readonly float2 WorldPosition;
+        public readonly int Amount;
 
         // frob:doc docs/reference/hullbreach-net.md#replicaevent
-        public ReplicaEvent(ReplicaEventKind kind, ushort netId, int x, int y, float2 worldPosition)
+        public ReplicaEvent(ReplicaEventKind kind, ushort netId, int x, int y, float2 worldPosition, int amount = 0)
         {
             Kind = kind;
             NetId = netId;
             X = x;
             Y = y;
             WorldPosition = worldPosition;
+            Amount = amount;
         }
     }
 
@@ -869,9 +872,12 @@ namespace Hullbreach.Net
             if (!_ships.TryGetValue(m.NetId, out var replica)) return;
             int key = BlockKey.Pack(m.X, m.Y);
             replica.PredictionStale = true;
-            if (replica.Body.Grid.TryGet(key, out var block))
-                replica.Body.Grid.TrySet(key, block.WithDamage(m.Damage));
-            _events.Enqueue(new ReplicaEvent(ReplicaEventKind.BlockDamaged, m.NetId, m.X, m.Y, replica.Body.LocalToWorld(BlockGrid.CenterOf(key))));
+            if (!replica.Body.Grid.TryGet(key, out var block) || block.Damage == m.Damage) return;
+            int delta = m.Damage - block.Damage;
+            replica.Body.Grid.TrySet(key, block.WithDamage(m.Damage));
+            var kind = delta > 0 ? ReplicaEventKind.BlockDamaged : ReplicaEventKind.BlockConstructed;
+            _events.Enqueue(new ReplicaEvent(kind, m.NetId, m.X, m.Y,
+                replica.Body.LocalToWorld(BlockGrid.CenterOf(key)), System.Math.Abs(delta)));
         }
 
         void ApplyBlockPlaced(BlockPlaced m)
@@ -879,9 +885,10 @@ namespace Hullbreach.Net
             if (!_ships.TryGetValue(m.NetId, out var replica)) return;
             int key = BlockKey.Pack(m.X, m.Y);
             replica.PredictionStale = true;
-            replica.Body.Grid.TryAdd(key, new Block(m.TypeId, m.Mods));
+            if (!replica.Body.Grid.TryAdd(key, new Block(m.TypeId, m.Mods, m.InitialDamage))) return;
             replica.Body.RebuildDerivedViews();
-            _events.Enqueue(new ReplicaEvent(ReplicaEventKind.BlockPlaced, m.NetId, m.X, m.Y, replica.Body.LocalToWorld(BlockGrid.CenterOf(key))));
+            _events.Enqueue(new ReplicaEvent(ReplicaEventKind.BlockPlaced, m.NetId, m.X, m.Y,
+                replica.Body.LocalToWorld(BlockGrid.CenterOf(key)), m.InitialDamage));
         }
 
         // Spawns the replica body for an already-derived detached component;

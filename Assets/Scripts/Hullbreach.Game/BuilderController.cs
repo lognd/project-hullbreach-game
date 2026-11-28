@@ -76,7 +76,20 @@ namespace Hullbreach.Game
 
         // Public so a play-mode test can drive it; see the reference page.
         // frob:doc docs/reference/hullbreach-game.md#buildercontroller
-        public bool TryPlaceAt(int key) => Session != null && Session.Click(key);
+        public bool TryPlaceAt(int key)
+        {
+            if (Session == null) return false;
+            int placedKey = Session.State == BuilderState.Orienting ? Session.PendingKey : key;
+            int previousCount = Session.BlockCount;
+            if (!Session.Click(key)) return false;
+            if (Session.BlockCount > previousCount)
+            {
+                var center = BlockGrid.CenterOf(placedKey);
+                var position = new Vector3(center.x, center.y, 0f);
+                FeelFx.Construction(shipRoot != null ? shipRoot.TransformPoint(position) : position, "Built");
+            }
+            return true;
+        }
 
         // frob:doc docs/reference/hullbreach-game.md#buildercontroller
         public bool TryRemoveAt(int key) => Session != null && Session.Remove(key);
@@ -124,7 +137,7 @@ namespace Hullbreach.Game
 
                 if (Input.GetMouseButtonDown(0))
                 {
-                    Session.Click(key);
+                    TryPlaceAt(key);
                 }
                 if (Input.GetMouseButtonDown(1))
                 {

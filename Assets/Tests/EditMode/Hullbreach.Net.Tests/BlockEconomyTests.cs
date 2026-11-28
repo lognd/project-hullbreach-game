@@ -20,9 +20,9 @@ namespace Hullbreach.Net.Tests
             return new ShipSnapshot(0, 0, blocks.ToArray(), 0, 0, 0, 0, 0, 0);
         }
 
-        static ServerSimulation Server(bool live, float cooldown = 0.2f)
+        static ServerSimulation Server(bool live, float cooldown = 0.2f, ServerOutbox outbox = null)
         {
-            var server = new ServerSimulation(new ServerOutbox()) { TickRate = 50f, BuildCooldownSeconds = cooldown, MatchFeed = new MatchEndFeed() };
+            var server = new ServerSimulation(outbox ?? new ServerOutbox()) { TickRate = 50f, BuildCooldownSeconds = cooldown, MatchFeed = new MatchEndFeed() };
             server.Join(1, Ship());
             if (live) server.Join(2, Ship());
             Assert.AreEqual(live, server.Match != null);
@@ -93,12 +93,36 @@ namespace Hullbreach.Net.Tests
         public void FreshBlock_StartsDamaged_AndHardens()
         {
             // frob:tests Assets/Scripts/Hullbreach.Net/ServerSimulation.Economy.cs::Hullbreach.Net.ServerSimulation.PlaceBlock kind="unit"
-            ServerSimulation s = Server(true);
+            var outbox = new ServerOutbox();
+            var replica = new ClientReplica();
+            int cursor = 0;
+            void ApplyMessages()
+            {
+                while (cursor < outbox.Entries.Count)
+                {
+                    var entry = outbox.Entries[cursor++];
+                    if (entry.Peer == 1) replica.ApplyReceived(entry.Bytes, entry.Bytes.Length);
+                }
+            }
+            ServerSimulation s = Server(true, outbox: outbox);
             BuildMode(s);
             Assert.AreEqual(PlacementResult.Ok, s.PlaceBlock(1, 0, 1, BlockTypes.Hull, 0));
             s.Ships[1].Grid.TryGet(BlockKey.Pack(0, 1), out Block fresh);
             Assert.Greater(fresh.Damage, 0);
+            ApplyMessages();
+            Assert.IsTrue(replica.TryDequeueEvent(out var placed));
+            Assert.AreEqual(ReplicaEventKind.BlockPlaced, placed.Kind);
+            Assert.AreEqual(fresh.Damage, placed.Amount);
+            Assert.IsFalse(replica.TryDequeueEvent(out _), "initial construction health must not fire a hit");
             Pump(s, 8 * 50 + 50, 2);
+            ApplyMessages();
+            int constructed = 0;
+            while (replica.TryDequeueEvent(out var progress))
+            {
+                Assert.AreEqual(ReplicaEventKind.BlockConstructed, progress.Kind);
+                constructed += progress.Amount;
+            }
+            Assert.AreEqual(fresh.Damage, constructed);
             s.Ships[1].Grid.TryGet(BlockKey.Pack(0, 1), out Block done);
             Assert.AreEqual(0, done.Damage, "construction finished");
         }

@@ -112,14 +112,15 @@ namespace Hullbreach.Net.Tests
             Assert.AreEqual(0xFEEDu, back.ServerTick);
         }
 
-        [Test]
-        public void BlockPlaced_RoundTrips()
+        [TestCase((byte)0)]
+        [TestCase((byte)64)]
+        public void BlockPlaced_RoundTrips(byte initialDamage)
         {
-            var msg = new BlockPlaced(uint.MaxValue, ushort.MaxValue, sbyte.MinValue, sbyte.MaxValue, 255, 255);
+            var msg = new BlockPlaced(uint.MaxValue, ushort.MaxValue, sbyte.MinValue, sbyte.MaxValue, 255, 255, initialDamage);
             var buf = Buffer();
             var w = new ByteWriter(buf);
             msg.Write(ref w);
-            var r = new ByteReader(buf);
+            var r = new ByteReader(buf, 0, w.Position);
             var back = BlockPlaced.Read(ref r);
             Assert.AreEqual(msg.Sequence, back.Sequence);
             Assert.AreEqual(msg.NetId, back.NetId);
@@ -127,6 +128,7 @@ namespace Hullbreach.Net.Tests
             Assert.AreEqual(msg.Y, back.Y);
             Assert.AreEqual(msg.TypeId, back.TypeId);
             Assert.AreEqual(msg.Mods, back.Mods);
+            Assert.AreEqual(initialDamage, back.InitialDamage);
         }
 
         [Test]

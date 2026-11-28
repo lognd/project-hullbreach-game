@@ -132,12 +132,8 @@ namespace Hullbreach.Net
             state.Ship.RebuildDerivedViews();
             state.Solver.MarkTopologyChanged();
             Tally(peer, 0, 0, 1);
-            BroadcastReliable(new BlockPlaced(NextSequence(), state.NetId, (sbyte)x, (sbyte)y, typeId, modifiers));
-            if (damage > 0)
-            {
-                state.Construction[key] = damage;
-                BroadcastReliable(new BlockDamaged(NextSequence(), state.NetId, (sbyte)x, (sbyte)y, damage));
-            }
+            BroadcastReliable(new BlockPlaced(NextSequence(), state.NetId, (sbyte)x, (sbyte)y, typeId, modifiers, damage));
+            if (damage > 0) state.Construction[key] = damage;
             state.InventoryDirty = true;
             SendPlacementResult(peer, state, BuildAction.Place, x, y, typeId, PlacementResult.Ok, 0);
             return PlacementResult.Ok;

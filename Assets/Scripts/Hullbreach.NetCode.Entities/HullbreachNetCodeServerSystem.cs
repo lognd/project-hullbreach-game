@@ -22,6 +22,7 @@ namespace Hullbreach.NetCode.Entities
         readonly Dictionary<int, Entity> _connections = new Dictionary<int, Entity>();
         readonly Dictionary<int, Entity> _shipGhosts = new Dictionary<int, Entity>();
         readonly Dictionary<uint, Entity> _projectileGhosts = new Dictionary<uint, Entity>();
+        readonly Dictionary<uint, Entity> _asteroidGhosts = new Dictionary<uint, Entity>();
         ServerOutbox _outbox;
         ServerSimulation _simulation;
         EntityQuery _connectionQuery;
@@ -43,6 +44,7 @@ namespace Hullbreach.NetCode.Entities
             {
                 TickRate = HullbreachNetCodeConstants.SimulationTickRate,
                 EmitPoseMessages = false,
+                AsteroidFieldChance = 1f / 3f,
                 RequireReady = true, // a real build phase: the match starts when both players press READY
             };
             _connectionQuery = GetEntityQuery(
@@ -350,6 +352,8 @@ namespace Hullbreach.NetCode.Entities
             if (!SystemAPI.TryGetSingleton<HullbreachGhostPrefab>(out var prefab) || prefab.Value == Entity.Null)
                 return;
 
+            SynchronizeAsteroids(prefab.Value);
+
             var ships = _simulation.Ships;
             foreach (var pair in ships)
             {
@@ -427,6 +431,40 @@ namespace Hullbreach.NetCode.Entities
             {
                 if (EntityManager.Exists(_projectileGhosts[id])) EntityManager.DestroyEntity(_projectileGhosts[id]);
                 _projectileGhosts.Remove(id);
+            }
+        }
+
+        void SynchronizeAsteroids(Entity prefab)
+        {
+            if (_simulation.Asteroids.Count == 0 && _asteroidGhosts.Count == 0) return;
+            var live = new HashSet<uint>();
+            foreach (var rock in _simulation.Asteroids)
+            {
+                live.Add(rock.Id);
+                if (!_asteroidGhosts.TryGetValue(rock.Id, out Entity entity) || !EntityManager.Exists(entity))
+                {
+                    entity = EntityManager.Instantiate(prefab);
+                    _asteroidGhosts[rock.Id] = entity;
+                }
+                EntityManager.SetComponentData(entity, new HullbreachGhostPose
+                {
+                    Kind = (byte)HullbreachGhostKind.Asteroid,
+                    SimulationId = rock.Id,
+                    SimTick = _simTick,
+                    Skin = rock.Variant,
+                    Position = rock.Position,
+                    Rotation = rock.Rotation,
+                    Radius = rock.Radius,
+                    DestroyedTick = rock.DestroyedTick,
+                });
+            }
+            var stale = new List<uint>();
+            foreach (var pair in _asteroidGhosts)
+                if (!live.Contains(pair.Key)) stale.Add(pair.Key);
+            foreach (uint id in stale)
+            {
+                if (EntityManager.Exists(_asteroidGhosts[id])) EntityManager.DestroyEntity(_asteroidGhosts[id]);
+                _asteroidGhosts.Remove(id);
             }
         }
 

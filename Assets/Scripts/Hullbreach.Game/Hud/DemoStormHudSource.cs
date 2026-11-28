@@ -59,12 +59,12 @@ namespace Hullbreach.Game
         void EnsureZone()
         {
             if (_zone != null) return;
-            _planets = StormHudPlanets.FromField(GravityWorld.Field);
+            _planets = StormHudPlanets.FromScene();
             var cfg = StormConfig.Default();
             _tickRate = 1f / Time.fixedDeltaTime;
             cfg = cfg.WithTickRate(_tickRate);
             _arenaCenter = float2.zero;
-            _zone = new StormZone(cfg, _arenaCenter, StormHudPlanets.Centers(_planets), seed);
+            _zone = new StormZone(cfg, _arenaCenter, StormHudPlanets.Centers(StormHudPlanets.FromField(GravityWorld.Field)), seed);
         }
 
         public bool TryGetFrame(out StormHudFrame frame)

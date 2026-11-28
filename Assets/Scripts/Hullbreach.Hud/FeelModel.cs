@@ -209,6 +209,22 @@ namespace Hullbreach.Hud
             Normalize(s, 0.55f); return s;
         }
 
+        public static float[] Construction()
+        {
+            var samples = Make(0.16f);
+            for (int i = 0; i < samples.Length; i++)
+            {
+                double t = i / (double)SampleRate;
+                double strike = t < 0.055 ? t : t - 0.055;
+                double pitch = t < 0.055 ? 580.0 : 880.0;
+                double envelope = Math.Min(1.0, strike * 700.0) * Math.Exp(-strike * 42.0);
+                samples[i] = (float)(envelope * (Math.Sin(2.0 * Math.PI * pitch * strike)
+                    + 0.3 * Math.Sin(2.0 * Math.PI * pitch * 2.13 * strike)));
+            }
+            Normalize(samples, 0.45f);
+            return samples;
+        }
+
         // UI click: a tiny tick.
         public static float[] Click()
         {
