@@ -61,6 +61,7 @@ namespace Hullbreach.NetCode.Entities
         public static HullbreachResultsOverlay Instance { get; private set; }
 
         [SerializeField] GameObject _root, _backdrop;
+        [SerializeField] AudioClip _winSound, _loseSound;
         [SerializeField] TextMeshProUGUI _headline, _reason, _duration, _left, _right;
         [SerializeField] Button _rematch, _lobby;
         [SerializeField] Color _victoryColor = new Color(0.3f, 0.9f, 1f);
@@ -122,6 +123,8 @@ namespace Hullbreach.NetCode.Entities
             _rematch.onClick.AddListener(model.Rematch);
             _lobby.onClick.AddListener(model.ReturnToLobby);
             _headline.text = model.Headline;
+            if(model.Headline == "VICTORY") AudioSource.PlayClipAtPoint(_winSound, Camera.main.transform.position);
+            else if(model.Headline == "DEFEAT") AudioSource.PlayClipAtPoint(_loseSound, Camera.main.transform.position);
             _headline.color = model.Headline == "VICTORY" ? _victoryColor : model.Headline == "DEFEAT" ? _defeatColor : _drawColor;
             _reason.text = model.Reason;
             _duration.text = "Duration " + model.Duration + (HullbreachSparring.Requested ? "   (" + HullbreachSparring.UnrankedLabel + ")" : string.Empty);
