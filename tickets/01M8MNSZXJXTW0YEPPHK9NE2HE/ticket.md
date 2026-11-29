@@ -2,7 +2,8 @@
 id = "01M8MNSZXJXTW0YEPPHK9NE2HE"
 title = "Add the block economy to online matches"
 type = "task"
-category = "todo"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 1
 reporter = "lognd"
