@@ -2,7 +2,8 @@
 id = "01M8MNGS3M2BYDCTR5H0MRW67Q"
 title = "The online lobby text boxes (host IP, lobby name, max players, lobby code, passw"
 type = "bug"
-category = "todo"
+category = "done"
+outcome = "fixed"
 priority = "medium"
 points = 1
 reporter = "lognd"
