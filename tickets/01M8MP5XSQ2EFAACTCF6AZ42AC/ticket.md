@@ -8,8 +8,8 @@ points = 2
 parent = "01M3DG5Y0J805WP05DZV8GWAWA"
 reporter = "lognd"
 created = "2026-11-29T22:18:01Z"
-updated = "2026-11-29T22:18:01Z"
-labels = ["game", "good-first"]
+updated = "2026-11-29T23:07:31Z"
+labels = ["game"]
 scope = ["Assets/Scripts/Hullbreach.NetCode.Entities/**"]
 
 [[acceptance]]
