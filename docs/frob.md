@@ -167,11 +167,12 @@ explain what it encodes and what grmb could not carry over.
   `HULLBREACH_SHOTS` env var and writes screenshots there; only the
   `fs.write` grant survives (the env read has no atom).
 
-### Grimble gaps
+### Ownership model and grimble gaps
 
-- `because="..."` and `ticket="..."` after `may ATOM at SELECTOR` fail
-  to parse (MDL009), contradicting the spec; grant reasons live in `//`
-  comments instead.
+- `because="..."` after `may ATOM at "<file>"` now parses; grants are
+  file-scoped, each with a reason. Tooling code (tools/, scripts/) gets
+  bare grants and five `f_tooling_*` local flows (SYS001, SYS013, MDL008,
+  MDL012 and CAP001 are at zero).
 - No atom for environment reads (`env.read`, `process.env`, ... all
   MDL016) or `eval`; v1's `may "env.read"` and `may "eval"` were
   dropped and are recorded as comments in the file.
@@ -180,9 +181,35 @@ explain what it encodes and what grmb could not carry over.
   only `accept SYS004` remains.
 - The CWE-78 claim's `review` date was moved from 2026-10-15 (already
   expired) to 2027-01-15 so it is not instantly stale.
-- SYS001 warnings remain for files outside any `owns` glob
-  (Hullbreach.Match, Platform, NetCode.Entities, docs, tools). Those
-  assemblies were never modeled in v1; modelling them is separate work.
+
+## Baselines and decisions for the CI gate
+
+`frob check` is gated in CI, so standing debt is recorded in
+`frob-baseline.toml` with an owning ticket instead of being hidden.
+Never adopt a rule without a ticket; pay it down and drop the entry.
+
+| Rule | Owning ticket | Why accepted |
+| --- | --- | --- |
+| DOC001 | ~RZ4YY55 | C# uses `//` comments plus `frob:doc` anchors (D9), not `///` |
+| DUP001, DUP002 | ~AY42PNZ | legacy duplicated helpers; extract incrementally |
+| DEAD001 | ~6Y4976V | Unity message methods look dead to the static graph |
+| LOG001 | ~TED0QCN | no logger convention for game code yet |
+| UNITY201, UNITY202, COH001, PAIR001, LARGE001 | ~RHSTSYW | lifecycle and coupling cleanup |
+| COV001, COV004 | ~ZMKZ5XX | C# tests run in Unity or plaincs, not seen by `frob test` |
+
+Other decisions made while clearing the gate:
+
+- **Changelog fragments** are `changelog.d/<ULID>.<type>.md`, each keyed
+  to a ledger ticket (REL003); duplicates were deleted, and the missing
+  stories and tasks were backfilled in the ledger.
+- **PM rules**: stories carry real acceptance criteria, closed work has
+  an outcome, the finished cycle was closed with a retro, and the next
+  cycle has ready tickets (PM003, PM005, PM007, PM009, PM012, PM032,
+  PM036). The first release was adopted (REL001).
+- **Logging**: swallowed `PlayerPrefs` exceptions now log (ERR001/003).
+  `ArenaMatch` records its error in `result.Error`, so it is not logged.
+- **Paths** in hbtools use `Path`/`PureWindowsPath` parts, not string
+  separators (PATH001/002).
 
 ## Known gaps in frob 0.532.0 on this repo
 
