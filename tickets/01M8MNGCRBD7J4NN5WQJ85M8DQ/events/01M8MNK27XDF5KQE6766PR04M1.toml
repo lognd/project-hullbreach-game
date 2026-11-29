@@ -1,0 +1,7 @@
+kind = "field"
+field = "acceptance"
+new = ["Given the build before the fix, when the case is exercised, then the defect no longer occurs: The Easy bot no longer falls into a planet's gravity well while chasing and pursues a moving target harder (Easy profile"]
+moved = []
+at = "2026-11-29T22:07:43Z"
+actor = "lognd"
+rev = 1
