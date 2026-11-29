@@ -2,7 +2,8 @@
 id = "01M8MNFYYH78B4GCYCGQ8SXTVS"
 title = "A full brake (S) is much stronger"
 type = "task"
-category = "todo"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 1
 reporter = "lognd"
