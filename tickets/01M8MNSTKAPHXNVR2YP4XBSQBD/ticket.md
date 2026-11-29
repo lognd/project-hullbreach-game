@@ -2,7 +2,8 @@
 id = "01M8MNSTKAPHXNVR2YP4XBSQBD"
 title = "Document environment variables in .env.example"
 type = "task"
-category = "todo"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 1
 reporter = "lognd"
