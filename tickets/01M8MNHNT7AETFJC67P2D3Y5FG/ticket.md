@@ -2,7 +2,8 @@
 id = "01M8MNHNT7AETFJC67P2D3Y5FG"
 title = "The offline bot now holds still in build mode until the match runs (it used to f"
 type = "task"
-category = "todo"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 1
 reporter = "lognd"
