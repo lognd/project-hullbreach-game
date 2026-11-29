@@ -2,7 +2,8 @@
 id = "01M8MNHFEFYMNMDW2A5N28Q5T2"
 title = "Added the post-match results screen"
 type = "task"
-category = "todo"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 1
 reporter = "lognd"
