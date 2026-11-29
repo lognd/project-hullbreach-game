@@ -8,8 +8,8 @@ points = 2
 parent = "01M3DG5Y0J805WP05DZV8GWAWA"
 reporter = "mcnairrobotics"
 created = "2026-10-26T23:57:57Z"
-updated = "2026-11-29T22:12:49Z"
-labels = ["game", "owner:mcnairrobotics"]
+updated = "2026-11-29T23:49:47Z"
+labels = ["game", "owner:mcnairrobotics", "no-story"]
 scope = ["Assets/Scripts/Hullbreach.NetCode.Entities/**"]
 
 [[acceptance]]
