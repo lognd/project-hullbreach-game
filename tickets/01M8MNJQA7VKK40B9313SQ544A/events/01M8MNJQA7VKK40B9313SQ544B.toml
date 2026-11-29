@@ -1,0 +1,11 @@
+kind = "create"
+title = "The GRAVITY TRAP alert no longer nags a ship resting on a planet"
+type = "task"
+category = "todo"
+priority = "medium"
+points = 1
+labels = ["no-story"]
+body = "Backfill ticket for changelog fragment 01TRAP0ALERT0NOMORENAG000. no-story: shipped before the ticket existed."
+at = "2026-11-29T22:07:32Z"
+actor = "lognd"
+rev = 1
