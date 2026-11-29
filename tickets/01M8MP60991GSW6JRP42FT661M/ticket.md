@@ -8,7 +8,7 @@ points = 3
 parent = "01M3DG5Y14KAMJ8NTGHC8BW9YV"
 reporter = "lognd"
 created = "2026-11-29T22:18:03Z"
-updated = "2026-11-29T22:18:03Z"
+updated = "2026-11-29T23:07:42Z"
 labels = ["game", "good-first"]
 scope = ["tools/hbtools/**"]
 
