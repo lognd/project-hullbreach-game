@@ -8,12 +8,12 @@ points = 1
 parent = "01M3DG5Y0FMGFR0WY5PJG1C3WZ"
 reporter = "lognd"
 created = "2026-11-15T12:16:05Z"
-updated = "2026-11-29T23:28:26Z"
+updated = "2026-11-29T23:31:22Z"
 labels = ["game", "good-first"]
 scope = ["Assets/Scripts/Hullbreach.NetCode.Entities/**"]
 
 [[acceptance]]
-text = "No title button border is clipped at 1280x720 and 1920x1080"
+text = "Given the title menu at 1280x720 or 1920x1080, when it is shown, then no button border is clipped."
 bound = false
 +++
 
