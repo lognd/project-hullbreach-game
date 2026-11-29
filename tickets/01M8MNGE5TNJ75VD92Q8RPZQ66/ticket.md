@@ -2,7 +2,8 @@
 id = "01M8MNGE5TNJ75VD92Q8RPZQ66"
 title = "Ships now start 130 units apart facing each other, clear of the planets, and cor"
 type = "task"
-category = "todo"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 1
 reporter = "lognd"
