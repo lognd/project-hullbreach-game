@@ -1,0 +1,7 @@
+kind = "field"
+field = "acceptance"
+new = ["Given the build before the fix, when the case is exercised, then the defect no longer occurs: The online lobby text boxes (host IP, lobby name, max players, lobby code, password) no longer cut off the bottom of the"]
+moved = []
+at = "2026-11-29T22:07:45Z"
+actor = "lognd"
+rev = 1
