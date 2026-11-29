@@ -1,0 +1,7 @@
+kind = "field"
+field = "acceptance"
+new = ["Given a signed-in player, when they enter the queue, then they see they are queued and can cancel.", "Given two queued players within the rating window, when the matchmaker pairs them, then both are placed into the same match on a game server without typing an address.", "Given a ranked match ends, when results are reported, then the platform records it as ranked."]
+moved = []
+at = "2026-11-29T22:12:14Z"
+actor = "lognd"
+rev = 1

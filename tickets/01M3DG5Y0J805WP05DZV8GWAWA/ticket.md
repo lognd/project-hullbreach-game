@@ -8,12 +8,24 @@ points = 8
 parent = "01M3DG5Y02BXW6QBAG8X1JFSW2"
 reporter = "human"
 created = "2026-09-26T00:00:00Z"
-updated = "2026-11-29T22:12:13Z"
+updated = "2026-11-29T22:12:14Z"
 persona = "player"
 capability = "queue for a ranked match and be paired with an opponent of similar rating"
 outcome_text = "matches are fair and I do not have to arrange them myself"
 aliases = ["T-0018"]
 labels = ["jira:SCRUM-50", "owner:lognd", "game", "platform", "milestone:0.2.0"]
+
+[[acceptance]]
+text = "Given a signed-in player, when they enter the queue, then they see they are queued and can cancel."
+bound = false
+
+[[acceptance]]
+text = "Given two queued players within the rating window, when the matchmaker pairs them, then both are placed into the same match on a game server without typing an address."
+bound = false
+
+[[acceptance]]
+text = "Given a ranked match ends, when results are reported, then the platform records it as ranked."
+bound = false
 +++
 
 https://aliens-against-humanity.atlassian.net/browse/SCRUM-50
