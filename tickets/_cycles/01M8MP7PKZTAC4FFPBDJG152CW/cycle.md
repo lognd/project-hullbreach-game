@@ -4,6 +4,7 @@ start = "2026-11-29"
 end = "2026-12-12"
 goal = "Sprint 5: close the netcode follow-ups, license the server build, and pay down coverage and doc debt"
 state = "planned"
+tickets = ["01M3DG5Y3BPBEF660P4HCFME76"]
 created = "2026-11-29T22:18:45Z"
 updated = "2026-11-29T22:18:45Z"
 +++
