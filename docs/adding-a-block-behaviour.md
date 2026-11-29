@@ -1,5 +1,7 @@
 # Adding a block behaviour
 
+Status: current
+
 Two recipes: a new **variant** of an existing block type (a new weapon or
 thruster mode: most powerups and combat additions are this), and a new
 block **type** from scratch (a new row in `BlockTypes`).

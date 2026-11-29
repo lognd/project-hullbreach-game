@@ -1,5 +1,7 @@
 # Roadmap
 
+Status: current
+
 Sprint status against the GitHub story numbers (`gh issue list --state all`;
 all 32 stories/epics are open issues: there is no "closed" workflow on
 this tracker, status lives here instead), each with a pointer to the code

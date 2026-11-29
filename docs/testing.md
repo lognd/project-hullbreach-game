@@ -1,5 +1,7 @@
 # Testing
 
+Status: current
+
 ## Running the tests without Unity
 
 ```

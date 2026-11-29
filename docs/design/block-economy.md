@@ -1,5 +1,7 @@
 # Block economy
 
+Status: current
+
 Goal: mid-match building should be fun and reasonable. Free building let whoever spammed hull
 first win any brawl, while a hard "no building" removed the comeback story. So building spends stock.
 

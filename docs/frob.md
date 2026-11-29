@@ -1,5 +1,7 @@
 # frob, for teammates who have never used it
 
+Status: current
+
 frob (v2, 0.532.0, a single Rust binary) is the tool wired into this repo
 by [docs/design/frob-and-backlog.md](design/frob-and-backlog.md) (unit W).
 It is three things at once, and only two of them are fully useful on a

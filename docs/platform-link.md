@@ -1,5 +1,7 @@
 # Platform link
 
+Status: current
+
 How the game talks to the Hullbreach platform API (the FastAPI service in
 the sibling `platform` repo): a player signs in from the game client, and
 the game server checks that player's platform session before letting the

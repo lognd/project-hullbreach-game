@@ -1,5 +1,7 @@
 # Bot balance report (flight-assist physics)
 
+Status: current
+
 Produced by `tools/plaincs/bot_report.sh`. Every row is real `ServerSimulation` matches between two
 `BotPeer`s, demo arena, no storm, 16 seeds, cut at 20 s. Ships are built within the economy budget (60 points,
 40 blocks). A core breach decides a match; otherwise the side that dealt clearly more damage (15 percent and 50

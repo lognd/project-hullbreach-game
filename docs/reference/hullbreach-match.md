@@ -1,5 +1,7 @@
 # Hullbreach.Match reference
 
+Status: current
+
 Per-type reference for `Assets/Scripts/Hullbreach.Match`, linked from the code by
 `// frob:doc docs/reference/hullbreach-match.md#<anchor>`. Engine-free (it
 references `Hullbreach.Core` and `Hullbreach.Platform` only), so the plain-C#

@@ -1,5 +1,7 @@
 # Ship controls
 
+Status: current
+
 Read this if you want the flight key map, how raw input becomes ship input,
 or why the ship feels the same offline and online.
 

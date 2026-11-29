@@ -1,5 +1,7 @@
 # Architecture
 
+Status: current
+
 This is the shape of the code under `Assets/Scripts`, and why it is split
 the way it is. Read this before touching `Hullbreach.Ship` or
 `Hullbreach.Structure`; almost every surprising decision in those two

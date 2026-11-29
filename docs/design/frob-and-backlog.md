@@ -1,6 +1,8 @@
 # Design: wire frob in, sweep the comments, import the Jira backlog
 
-Status: W, C and B are done: frob is wired in (`frob.toml`,
+Status: current
+
+W, C and B are done: frob is wired in (`frob.toml`,
 `design/hullbreach_game.grmb`, 116 tickets under `tickets/`), the
 comment sweep landed (D9 below), and the Jira backlog is imported
 (`docs/backlog.md`). The repo has since moved from frob v1 to frob v2 (0.532.0): tickets are

@@ -1,5 +1,7 @@
 # The doctor and the play scripts
 
+Status: current
+
 Who this is for: anyone who has to get the game running, from a first-time
 user to the person reviewing a change to `tools/hbtools`. The beginner
 walkthrough is in the README ([Step 1: run the

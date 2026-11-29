@@ -1,5 +1,7 @@
 # Hullbreach.Structure reference
 
+Status: current
+
 Per-type reference for `Assets/Scripts/Hullbreach.Structure`, linked from the code by
 `// frob:doc docs/reference/hullbreach-structure.md#<anchor>`. One heading per
 public type; each heading carries the `describes:` lines for that

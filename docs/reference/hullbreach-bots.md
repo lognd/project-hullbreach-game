@@ -1,5 +1,7 @@
 # Hullbreach.Bots reference
 
+Status: current
+
 Per-type reference for `Assets/Scripts/Hullbreach.Bots`, linked from the code by
 `// frob:doc docs/reference/hullbreach-bots.md#<anchor>`. The module is engine-free
 (`noEngineReferences`): a bot is another peer of `ServerSimulation`, fed from public

@@ -1,5 +1,7 @@
 # The demo scene
 
+Status: current
+
 `Assets/Scenes/DemoScene.unity`, registered as the first
 `EditorBuildSettings` entry alongside `RocketScene`. Hand-authored YAML
 (commit `f680856`, "author DemoScene with a flyable/buildable player

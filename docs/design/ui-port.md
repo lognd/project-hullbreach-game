@@ -1,6 +1,8 @@
 # Design: port the IMGUI HUD to Unity UI (uGUI)
 
-Status: U0-U4 landed (Sprint 1); the IMGUI HUD is gone. This document
+Status: current
+
+U0-U4 landed (Sprint 1); the IMGUI HUD is gone. This document
 was the spec for that work; it is kept for the decisions (section 2)
 and as the schedule of record for what follows.
 
