@@ -2,7 +2,8 @@
 id = "01M8MNSXDFH9MTNBZCVKJEJ64C"
 title = "Wire StormZone into the server match"
 type = "task"
-category = "todo"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 1
 reporter = "lognd"
