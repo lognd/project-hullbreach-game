@@ -2,7 +2,8 @@
 id = "01M8MNGPTE3F85RVAPM5FVHYEJ"
 title = "Leaving a match on purpose (Back to lobby, Quit, results exit) now frees your sh"
 type = "task"
-category = "todo"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 1
 reporter = "lognd"
