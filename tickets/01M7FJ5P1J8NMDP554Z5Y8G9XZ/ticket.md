@@ -8,16 +8,16 @@ points = 2
 parent = "01M3DG5Y0QWT3XQ9HHJGV4H9H0"
 reporter = "lognd"
 created = "2026-11-15T12:16:05Z"
-updated = "2026-11-29T23:28:26Z"
+updated = "2026-11-29T23:31:23Z"
 labels = ["game", "good-first"]
 scope = ["tools/plaincs/Hullbreach.Plain.Tests/**"]
 
 [[acceptance]]
-text = "A mid-match PlaceBlock of a disconnected cell is refused with Disconnected and not distrusted"
+text = "Given a mid-match PlaceBlock of a disconnected cell, when the server handles it, then it is refused with Disconnected and the player is not distrusted."
 bound = false
 
 [[acceptance]]
-text = "A mid-match PlaceBlock that would fail immediately under load is refused with WouldBuckle"
+text = "Given a mid-match PlaceBlock that would fail immediately under load, when the server handles it, then it is refused with WouldBuckle."
 bound = false
 +++
 
