@@ -2,7 +2,8 @@
 id = "01M8MNHHTNSNPJTKF5FBQTSF7S"
 title = "At match start the player now switches to flight mode automatically, so WASD, Sp"
 type = "bug"
-category = "todo"
+category = "done"
+outcome = "fixed"
 priority = "medium"
 points = 1
 reporter = "lognd"
