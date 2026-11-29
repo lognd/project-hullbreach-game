@@ -2,7 +2,8 @@
 id = "01M8MNGZ2FAF3M7SWBYH1THFV6"
 title = "Cadet Trial is now a scripted checklist (fly, steer, brake, fire, build a block"
 type = "task"
-category = "todo"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 1
 reporter = "lognd"
