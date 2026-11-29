@@ -101,7 +101,7 @@ namespace Hullbreach.Core
         public static bool IsValid(byte typeId) => typeId < Table.Length;
 
         // The one damage-to-stiffness curve (floored so K stays non-singular).
-        // frob:todo 01M3DG5Y2FQRFRW3CRWJ24V0FQ the floor (0.05) is a placeholder curve (D3).
+        // the floor (0.05) is a placeholder curve (D3).
         // frob:doc docs/reference/hullbreach-core.md#blocktypes
         public static float SofteningFactor(float damage) => math.max(0.05f, 1f - damage);
 
