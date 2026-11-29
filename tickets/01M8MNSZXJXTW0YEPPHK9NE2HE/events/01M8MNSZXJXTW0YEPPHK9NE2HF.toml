@@ -1,0 +1,11 @@
+kind = "create"
+title = "Add the block economy to online matches"
+type = "task"
+category = "todo"
+priority = "medium"
+points = 1
+labels = ["no-story"]
+body = "Backfill ticket for changelog fragment 01M7F9Q2Z8TRXK4B6DNV3WYEHA. no-story: shipped before the ticket existed."
+at = "2026-11-29T22:11:30Z"
+actor = "lognd"
+rev = 1
