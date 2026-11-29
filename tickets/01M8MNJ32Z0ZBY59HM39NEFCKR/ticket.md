@@ -2,7 +2,8 @@
 id = "01M8MNJ32Z0ZBY59HM39NEFCKR"
 title = "Results screen now covers the whole window with an opaque backdrop, so the storm"
 type = "task"
-category = "todo"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 1
 reporter = "lognd"
