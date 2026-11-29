@@ -8,8 +8,8 @@ points = 2
 parent = "01M3DG5Y14KAMJ8NTGHC8BW9YV"
 reporter = "lognd"
 created = "2026-11-29T22:17:58Z"
-updated = "2026-11-29T23:07:30Z"
-labels = ["game"]
+updated = "2026-11-29T23:47:09Z"
+labels = ["game", "no-story"]
 scope = ["tools/plaincs/**"]
 
 [[acceptance]]
