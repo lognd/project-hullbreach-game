@@ -1,0 +1,8 @@
+kind = "create"
+object = "cycle"
+goal = "Sprint 5: close the netcode follow-ups, license the server build, and pay down coverage and doc debt"
+start = "2026-11-29"
+end = "2026-12-12"
+at = "2026-11-29T22:18:45Z"
+actor = "lognd"
+rev = 1
