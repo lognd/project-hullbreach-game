@@ -4704,6 +4704,13 @@ findings = [
   "db9b1d4964bccbc4899a51ad52b79e4464c4bff43703e053399b3b6499f0a828",
 ]
 
+[rules.PATH002]
+reason = "git argv and console text flagged as path strings; false positive owned by the one-off ticket."
+ticket = "~BNN85MG"
+findings = [
+  "d5fe8836668472a7a8fd47cf53e9be0432a16365fdd693ffce9e0433c9e171f1",
+]
+
 [rules.TESTQ002]
 reason = "One-off finding accepted for the CI gate; resolved under the owning ticket."
 ticket = "~BNN85MG"
