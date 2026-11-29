@@ -2,7 +2,8 @@
 id = "01M8MNHARNEPP3TP1XQF6R3GM5"
 title = "Online wiring"
 type = "task"
-category = "todo"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 1
 reporter = "lognd"
