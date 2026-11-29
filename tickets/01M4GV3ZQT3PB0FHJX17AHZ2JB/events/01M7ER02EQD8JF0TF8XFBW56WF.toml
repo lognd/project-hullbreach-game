@@ -1,7 +1,0 @@
-kind = "lease"
-op = "take"
-holder = "lognd"
-observed = "d3e3ab5a1edd7d21d68b65bc983a34a18e78545f"
-at = "2026-11-15T04:38:35Z"
-actor = "lognd"
-rev = 1
