@@ -4,24 +4,16 @@ title = "S29: Find an online opponent"
 type = "story"
 category = "todo"
 priority = "high"
+points = 8
 parent = "01M3DG5Y02BXW6QBAG8X1JFSW2"
 reporter = "human"
 created = "2026-09-26T00:00:00Z"
-updated = "2026-11-15T23:32:09Z"
+updated = "2026-11-29T22:12:13Z"
+persona = "player"
+capability = "queue for a ranked match and be paired with an opponent of similar rating"
+outcome_text = "matches are fair and I do not have to arrange them myself"
 aliases = ["T-0018"]
 labels = ["jira:SCRUM-50", "owner:lognd", "game", "platform", "milestone:0.2.0"]
-
-[[acceptance]]
-text = "A signed-in player can enter a queue, see they are queued, and cancel."
-bound = false
-
-[[acceptance]]
-text = "Two queued players within the rating window are placed into the same match on a game server without either typing an address."
-bound = false
-
-[[acceptance]]
-text = "The match is recorded as ranked when it ends."
-bound = false
 +++
 
 https://aliens-against-humanity.atlassian.net/browse/SCRUM-50
