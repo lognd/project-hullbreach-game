@@ -4,11 +4,11 @@ title = "Forward server TrustEvents to POST /api/v1/trust-events"
 type = "task"
 category = "todo"
 priority = "high"
-points = 3
+points = 2
 parent = "01M3DG5Y16WHWDFT1WZAXCWTG1"
 reporter = "lognd"
 created = "2026-11-15T12:16:05Z"
-updated = "2026-11-29T22:12:42Z"
+updated = "2026-11-29T23:44:19Z"
 labels = ["game"]
 scope = ["Assets/Scripts/Hullbreach.NetCode.Entities/**", "Assets/Scripts/Hullbreach.Platform/**"]
 
