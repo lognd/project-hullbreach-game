@@ -7,8 +7,8 @@ priority = "medium"
 points = 5
 reporter = "lognd"
 created = "2026-11-29T22:26:23Z"
-updated = "2026-11-29T22:26:23Z"
-labels = ["tech-debt"]
+updated = "2026-11-29T23:07:27Z"
+labels = ["tech-debt", "no-story"]
 scope = ["Assets/Scripts/**"]
 
 [[acceptance]]
