@@ -7,8 +7,12 @@ priority = "medium"
 points = 1
 reporter = "lognd"
 created = "2026-11-29T22:07:13Z"
-updated = "2026-11-29T22:07:14Z"
+updated = "2026-11-29T22:08:08Z"
 labels = ["no-story"]
+
+[[acceptance]]
+text = "Given the build before the fix, when the case is exercised, then the defect no longer occurs: Keyboard flight input no longer stays swallowed after a test script's scripted pilot: the pilot override is cleared at e"
+bound = false
 +++
 
 Backfill ticket for changelog fragment 01SCRIPTED0PILOT0CLEARS0PLAY. no-story: shipped before the ticket existed.
