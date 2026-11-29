@@ -1,0 +1,11 @@
+kind = "create"
+title = "Added Play vs Bot (Easy, Normal, Hard) and Cadet Trial on the lobby screen, the"
+type = "task"
+category = "todo"
+priority = "medium"
+points = 1
+labels = ["no-story"]
+body = "Backfill ticket for changelog fragment 01M7F0BOTOPPONENT0000000. no-story: shipped before the ticket existed."
+at = "2026-11-29T22:06:29Z"
+actor = "lognd"
+rev = 1
