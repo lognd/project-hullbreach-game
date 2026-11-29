@@ -7,7 +7,8 @@ priority = "medium"
 points = 5
 reporter = "lognd"
 created = "2026-11-29T21:47:04Z"
-updated = "2026-11-29T21:47:04Z"
+updated = "2026-11-29T22:17:55Z"
+labels = ["no-story"]
 scope = ["Assets/Scripts/**"]
 
 [[acceptance]]
@@ -15,4 +16,4 @@ text = "Given the DOC001 baseline, when a public non-trivial API is documented, 
 bound = false
 +++
 
-The repo documents C# with plain // comments plus frob:doc anchors (docs/frob.md D9). DOC001 wants /// XML blocks. Adopted as baselined debt; pay down incrementally, public cross-assembly APIs first, then run frob baseline prune.
+Pay down C# doc-comment debt (DOC001) on public Unity APIs, baselined in frob-baseline.toml. no-story: repository-wide documentation hygiene with no single user story; each shrink of the baseline is its own change.
