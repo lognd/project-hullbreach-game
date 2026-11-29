@@ -2,7 +2,8 @@
 id = "01M8MNHD3NSN8AJV52KS3M3H2Q"
 title = "Queue"
 type = "task"
-category = "todo"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 1
 reporter = "lognd"
