@@ -2,7 +2,8 @@
 id = "01M8MNFWPWVJFDG7DZ1EDAR04F"
 title = "Sound effects are levelled"
 type = "task"
-category = "todo"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 1
 reporter = "lognd"
