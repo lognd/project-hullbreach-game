@@ -1,0 +1,7 @@
+kind = "field"
+field = "acceptance"
+new = ["Given a running match, when a player enters build mode, then they can place blocks with the same two-click flow.", "Given a block is placed mid-match, when the server accepts it, then the opponent sees it within one network round trip.", "Given a mid-match placement, when it is validated, then the same validity and structural rules apply as before the match."]
+moved = []
+at = "2026-11-29T22:12:16Z"
+actor = "lognd"
+rev = 1
