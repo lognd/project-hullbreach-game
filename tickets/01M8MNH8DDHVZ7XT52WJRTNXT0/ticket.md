@@ -2,7 +2,8 @@
 id = "01M8MNH8DDHVZ7XT52WJRTNXT0"
 title = "Added the match HUD"
 type = "task"
-category = "todo"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 1
 reporter = "lognd"
