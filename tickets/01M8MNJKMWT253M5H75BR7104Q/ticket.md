@@ -2,7 +2,8 @@
 id = "01M8MNJKMWT253M5H75BR7104Q"
 title = "Console cleanup"
 type = "task"
-category = "todo"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 1
 reporter = "lognd"
