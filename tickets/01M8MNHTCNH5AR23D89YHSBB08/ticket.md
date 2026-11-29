@@ -2,12 +2,13 @@
 id = "01M8MNHTCNH5AR23D89YHSBB08"
 title = "At 16:9 the READY button no longer covers the Retro hotbar slot; the button is n"
 type = "bug"
-category = "todo"
+category = "done"
+outcome = "fixed"
 priority = "medium"
 points = 1
 reporter = "lognd"
 created = "2026-11-29T22:07:02Z"
-updated = "2026-11-29T22:07:51Z"
+updated = "2026-11-29T22:07:56Z"
 labels = ["no-story"]
 
 [[acceptance]]
