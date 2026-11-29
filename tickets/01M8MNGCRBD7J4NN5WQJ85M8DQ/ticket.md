@@ -2,7 +2,8 @@
 id = "01M8MNGCRBD7J4NN5WQJ85M8DQ"
 title = "The Easy bot no longer falls into a planet's gravity well while chasing and purs"
 type = "bug"
-category = "todo"
+category = "done"
+outcome = "fixed"
 priority = "medium"
 points = 1
 reporter = "lognd"
