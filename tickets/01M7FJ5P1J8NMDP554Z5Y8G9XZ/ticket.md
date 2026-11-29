@@ -4,11 +4,11 @@ title = "Server tests for mid-match placement refusals (Disconnected, WouldBuckl
 type = "task"
 category = "todo"
 priority = "medium"
-points = 2
+points = 1
 parent = "01M3DG5Y0QWT3XQ9HHJGV4H9H0"
 reporter = "lognd"
 created = "2026-11-15T12:16:05Z"
-updated = "2026-11-29T23:31:23Z"
+updated = "2026-11-29T23:44:22Z"
 labels = ["game", "good-first"]
 scope = ["tools/plaincs/Hullbreach.Plain.Tests/**"]
 
