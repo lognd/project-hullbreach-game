@@ -2,7 +2,8 @@
 id = "01M8MNH3PY2B19AAD4JCS115KF"
 title = "Connection states in the match scene"
 type = "task"
-category = "todo"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 1
 reporter = "lognd"
