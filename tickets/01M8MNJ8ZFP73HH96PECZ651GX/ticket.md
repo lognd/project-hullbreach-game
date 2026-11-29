@@ -2,7 +2,8 @@
 id = "01M8MNJ8ZFP73HH96PECZ651GX"
 title = "The build phase offers four starter ships (Balanced, Brawler, Skirmisher, Tank)"
 type = "task"
-category = "todo"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 1
 reporter = "lognd"
