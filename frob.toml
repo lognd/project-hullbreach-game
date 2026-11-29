@@ -67,6 +67,10 @@ min_history = 3
 # Safety factor k in `capacity = rolling_mean - k * stddev` for cycle commitment; 0.5 trades a little throughput for commitments that are usually met.
 capacity_k = 0.5
 
+[pm.max_age_days]
+# Backlog stories wait for later sprints, so a ready ticket may sit 120 days before PM008 fires (default 30); in_progress stays at the default.
+ready = 120
+
 [pm.classes]
 # Expedite tickets that may exceed the repository WIP limit at once; 1 lets one critical fix through without opening the floodgates.
 expedite_max = 1

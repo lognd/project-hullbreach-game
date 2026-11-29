@@ -206,6 +206,7 @@ def check_uptodate(ctx: Ctx) -> Outcome:
         if behind_run is not None and behind_run.stdout.strip().isdigit()
         else 0
     )
+    # frob:waive PATH002 reason="git argv and a newline in console text, not a filesystem path"
     dirty_run = _run(ctx, ["git", "status", "--porcelain"])
     dirty = len(dirty_run.stdout.splitlines()) if dirty_run is not None else 0
     note = f"branch {branch}, {dirty} locally changed file(s)"
@@ -218,6 +219,7 @@ def check_uptodate(ctx: Ctx) -> Outcome:
         ]
     else:
         steps = [
+            # frob:waive PATH002 reason="git argv and a newline in console text, not a filesystem path"
             f"You are on branch '{branch}'. To get the newest game type:\n"
             "git switch main\ngit pull",
         ]
