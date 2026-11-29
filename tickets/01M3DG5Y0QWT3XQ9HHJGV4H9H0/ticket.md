@@ -4,24 +4,16 @@ title = "S34: Build during a fight"
 type = "story"
 category = "todo"
 priority = "high"
+points = 5
 parent = "01M3DG5Y03DJ72WRTEGD6EBC3C"
 reporter = "human"
 created = "2026-09-26T00:00:00Z"
-updated = "2026-11-15T12:15:42Z"
+updated = "2026-11-29T22:12:15Z"
+persona = "player"
+capability = "add blocks to my ship while the match is running"
+outcome_text = "repairing and adapting mid-fight is part of the strategy"
 aliases = ["T-0023"]
 labels = ["jira:SCRUM-55", "owner:stevendangkhoi", "game", "milestone:0.2.0"]
-
-[[acceptance]]
-text = "During a match a player can enter build mode and place blocks using the same two-click flow."
-bound = false
-
-[[acceptance]]
-text = "The opponent sees the new blocks within one network round trip."
-bound = false
-
-[[acceptance]]
-text = "Blocks placed mid-match are subject to the same validity and structural rules as pre-match blocks."
-bound = false
 +++
 
 https://aliens-against-humanity.atlassian.net/browse/SCRUM-55

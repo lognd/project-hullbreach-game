@@ -1,0 +1,7 @@
+kind = "field"
+field = "acceptance"
+old = ["During a match a player can enter build mode and place blocks using the same two-click flow.", "The opponent sees the new blocks within one network round trip.", "Blocks placed mid-match are subject to the same validity and structural rules as pre-match blocks."]
+moved = [0, 0, 0]
+at = "2026-11-29T22:12:15Z"
+actor = "lognd"
+rev = 1
