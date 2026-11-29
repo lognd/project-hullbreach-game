@@ -1,14 +1,14 @@
 +++
 id = "01M3DG5Y0J805WP05DZV8GWAWA"
 title = "S29: Find an online opponent"
-type = "story"
+type = "epic"
 category = "todo"
 priority = "high"
 points = 13
 parent = "01M3DG5Y02BXW6QBAG8X1JFSW2"
 reporter = "human"
 created = "2026-09-26T00:00:00Z"
-updated = "2026-11-29T23:44:04Z"
+updated = "2026-11-29T23:47:07Z"
 persona = "a Hullbreach player"
 capability = "queue for a ranked match and be paired with an opponent of similar rating"
 outcome_text = "matches are fair and I do not have to arrange them myself"
