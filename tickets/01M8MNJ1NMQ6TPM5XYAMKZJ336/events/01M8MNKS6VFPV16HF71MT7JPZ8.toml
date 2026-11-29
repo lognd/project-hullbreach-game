@@ -1,0 +1,7 @@
+kind = "field"
+field = "acceptance"
+new = ["Given the build before the fix, when the case is exercised, then the defect no longer occurs: Results buttons ignore input for 1 s after the results screen appears, so holding fire when your core breaks no longer p"]
+moved = []
+at = "2026-11-29T22:08:06Z"
+actor = "lognd"
+rev = 1
