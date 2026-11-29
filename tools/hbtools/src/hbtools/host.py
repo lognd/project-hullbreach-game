@@ -7,7 +7,7 @@ import logging
 import os
 import platform
 import sys
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 from typing import Literal
 
 from pydantic import BaseModel
@@ -279,8 +279,9 @@ def detect_host(
     if system == "Windows":
         appdata = Path(env.get("APPDATA", str(home / "AppData" / "Roaming")))
         local = Path(env.get("LOCALAPPDATA", str(home / "AppData" / "Local")))
-        pf = Path(env.get("ProgramFiles", r"C:\Program Files"))
-        pf86 = Path(env.get("ProgramFiles(x86)", r"C:\Program Files (x86)"))
+        drive_root = PureWindowsPath(env.get("SystemDrive", "C:") + "\\")
+        pf = Path(env.get("ProgramFiles", str(drive_root / "Program Files")))
+        pf86 = Path(env.get("ProgramFiles(x86)", str(drive_root / "Program Files (x86)")))
         host = Host(
             kind="windows",
             os_name=f"Windows {release} ({platform.machine()})",
