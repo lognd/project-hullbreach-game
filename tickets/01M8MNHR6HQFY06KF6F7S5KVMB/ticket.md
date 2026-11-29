@@ -2,7 +2,8 @@
 id = "01M8MNHR6HQFY06KF6F7S5KVMB"
 title = "Play is now a clean hub"
 type = "task"
-category = "todo"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 1
 reporter = "lognd"
