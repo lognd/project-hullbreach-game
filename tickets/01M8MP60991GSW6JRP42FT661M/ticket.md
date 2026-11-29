@@ -2,13 +2,14 @@
 id = "01M8MP60991GSW6JRP42FT661M"
 title = "Unit-test the hbtools doctor checks"
 type = "task"
-category = "todo"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 3
 parent = "01M3DG5Y14KAMJ8NTGHC8BW9YV"
 reporter = "lognd"
 created = "2026-11-29T22:18:03Z"
-updated = "2026-11-29T23:07:42Z"
+updated = "2026-11-29T23:07:46Z"
 labels = ["game", "good-first"]
 scope = ["tools/hbtools/**"]
 
