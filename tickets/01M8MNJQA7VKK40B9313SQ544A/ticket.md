@@ -2,7 +2,8 @@
 id = "01M8MNJQA7VKK40B9313SQ544A"
 title = "The GRAVITY TRAP alert no longer nags a ship resting on a planet"
 type = "task"
-category = "todo"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 1
 reporter = "lognd"
