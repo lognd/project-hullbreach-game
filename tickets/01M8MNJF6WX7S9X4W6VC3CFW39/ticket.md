@@ -2,7 +2,8 @@
 id = "01M8MNJF6WX7S9X4W6VC3CFW39"
 title = "Title screen gets a slow drifting starfield behind the menu and the version numb"
 type = "task"
-category = "todo"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 1
 reporter = "lognd"
