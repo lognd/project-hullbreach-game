@@ -2,7 +2,8 @@
 id = "01M8MNH1CE6DYQFVBT4B13TR18"
 title = "Build placement can now be driven without hardware (HullbreachNetworkGameplayCon"
 type = "task"
-category = "todo"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 1
 reporter = "lognd"
