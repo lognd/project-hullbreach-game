@@ -8,8 +8,9 @@ points = 3
 parent = "01M3DG5Y16WHWDFT1WZAXCWTG1"
 reporter = "lognd"
 created = "2026-11-15T12:16:05Z"
-updated = "2026-11-16T01:37:48Z"
+updated = "2026-11-29T22:12:42Z"
 labels = ["game"]
+scope = ["Assets/Scripts/Hullbreach.NetCode.Entities/**", "Assets/Scripts/Hullbreach.Platform/**"]
 
 [[acceptance]]
 text = "Events from ServerSimulation.TryDequeueTrustEvent are posted to the platform with the server key, best effort and retried, for authenticated peers only"
