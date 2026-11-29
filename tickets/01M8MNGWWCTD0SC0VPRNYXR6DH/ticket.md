@@ -2,7 +2,8 @@
 id = "01M8MNGWWCTD0SC0VPRNYXR6DH"
 title = "Online build panel"
 type = "task"
-category = "todo"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 1
 reporter = "lognd"
