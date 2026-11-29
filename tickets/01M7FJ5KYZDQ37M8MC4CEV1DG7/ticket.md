@@ -5,10 +5,12 @@ type = "task"
 category = "todo"
 priority = "medium"
 points = 5
+parent = "01M3DG5Y14KAMJ8NTGHC8BW9YV"
 reporter = "lognd"
 created = "2026-11-15T12:16:02Z"
-updated = "2026-11-16T01:37:47Z"
+updated = "2026-11-29T22:12:45Z"
 labels = ["game"]
+scope = ["Assets/Scripts/Hullbreach.NetCode.Entities/**"]
 
 [[acceptance]]
 text = "After a connection loss the client retries and rejoins the same match within a timeout without returning to the lobby"
