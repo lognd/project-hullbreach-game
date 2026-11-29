@@ -2,7 +2,8 @@
 id = "01M8MNGTJDQW3Y11MRQAAMFAZ0"
 title = "Added Play vs Bot (Easy, Normal, Hard) and Cadet Trial on the lobby screen, the"
 type = "task"
-category = "todo"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 1
 reporter = "lognd"
