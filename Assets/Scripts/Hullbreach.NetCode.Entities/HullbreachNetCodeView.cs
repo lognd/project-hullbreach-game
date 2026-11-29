@@ -342,7 +342,7 @@ namespace Hullbreach.NetCode.Entities
                 new Color(0.95f, 0.78f, 0.18f),
 
             BlockTypes.Fin =>
-                new Color(0.35f, 0.9f, 0.5f),
+                new Color(0.52f, 0.6f, 0.68f),
 
             BlockTypes.RetroThruster =>
                 new Color(0.18f, 0.9f, 0.42f),
