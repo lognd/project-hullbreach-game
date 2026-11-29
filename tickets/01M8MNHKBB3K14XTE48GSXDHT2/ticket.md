@@ -2,7 +2,8 @@
 id = "01M8MNHKBB3K14XTE48GSXDHT2"
 title = "The bot picker now defaults to EASY for a player with no completed match and aft"
 type = "task"
-category = "todo"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 1
 reporter = "lognd"
