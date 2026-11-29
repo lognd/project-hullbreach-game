@@ -598,7 +598,7 @@ Reliable events are buffered by sequence number and applied only when the
 run is contiguous from the last applied sequence (see `ApplyReliable`).
 This is what makes `ClientReplica` correct even against a transport that
 reorders reliable messages (see `LoopbackTransport`'s jitter and
-`ITransport`'s ordering contract, docs/netcode.md#ordering...).
+`ITransport`'s ordering contract, docs/netcode.md#ordering-what-the-transport-must-and-must-not-guarantee...).
 
 Remote-ship smoothing (S48-2): `ApplyState` keeps the last two poses,
 stamped with the `ServerTick` each carries (not their arrival tick, so
