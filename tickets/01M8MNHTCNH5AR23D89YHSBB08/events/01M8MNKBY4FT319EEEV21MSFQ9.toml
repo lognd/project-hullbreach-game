@@ -1,0 +1,7 @@
+kind = "field"
+field = "acceptance"
+new = ["Given the build before the fix, when the case is exercised, then the defect no longer occurs: At 16:9 the READY button no longer covers the Retro hotbar slot; the button is narrower and its unspent-points label shr"]
+moved = []
+at = "2026-11-29T22:07:51Z"
+actor = "lognd"
+rev = 1
