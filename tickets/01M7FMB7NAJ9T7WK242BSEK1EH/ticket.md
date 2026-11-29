@@ -8,8 +8,9 @@ points = 3
 parent = "01M3DG5Y0J805WP05DZV8GWAWA"
 reporter = "lognd"
 created = "2026-11-15T12:54:04Z"
-updated = "2026-11-15T23:32:08Z"
+updated = "2026-11-29T22:12:43Z"
 labels = ["game"]
+scope = ["Assets/Scripts/Hullbreach.NetCode.Entities/**", "Assets/Scripts/Hullbreach.Platform/**"]
 
 [[acceptance]]
 text = "MatchHandoff keeps the platform skin and opponent_skin; ConnectRequest sends the equipped skin with the join; both clients render the chosen skins"
