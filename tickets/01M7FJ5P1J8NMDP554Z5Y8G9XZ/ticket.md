@@ -8,8 +8,8 @@ points = 2
 parent = "01M3DG5Y0QWT3XQ9HHJGV4H9H0"
 reporter = "lognd"
 created = "2026-11-15T12:16:05Z"
-updated = "2026-11-29T22:12:41Z"
-labels = ["game"]
+updated = "2026-11-29T23:28:26Z"
+labels = ["game", "good-first"]
 scope = ["tools/plaincs/Hullbreach.Plain.Tests/**"]
 
 [[acceptance]]
@@ -20,3 +20,9 @@ bound = false
 text = "A mid-match PlaceBlock that would fail immediately under load is refused with WouldBuckle"
 bound = false
 +++
+
+## Start here
+
+- Files to read first: the files in this ticket scope
+- Test command: tools/plaincs/run_tests.sh (engine-free) or uv run pytest in tools/hbtools
+- Who to ask: the team channel
