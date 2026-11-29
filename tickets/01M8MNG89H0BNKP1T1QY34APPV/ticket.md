@@ -2,7 +2,8 @@
 id = "01M8MNG89H0BNKP1T1QY34APPV"
 title = "Build palette is more compact (less of the screen covered), an empty stock slot"
 type = "task"
-category = "todo"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 1
 reporter = "lognd"
