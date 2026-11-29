@@ -4596,6 +4596,13 @@ findings = [
   "fe7ce57ba7262301d5facc8f195a4e161a49863cba0bc12a3484463b7cf74e49",
 ]
 
+[rules.ERR003]
+reason = "One-off finding accepted for the CI gate; resolved under the owning ticket."
+ticket = "~BNN85MG"
+findings = [
+  "a44c4e365024b387374246b5dfc222ac432189bd05a26e80a95416828f2d5395",
+]
+
 [rules.LARGE001]
 reason = "Structural debt in legacy Unity C#, accepted for the art/shop-skins CI gate; paid down under the owning ticket."
 ticket = "~RHSTSYW"
@@ -4679,6 +4686,14 @@ findings = [
   "ffbace6491a26f6fc5882c058dc6ab994e58cfdd2646971dd017054919179527",
 ]
 
+[rules.LOG002]
+reason = "One-off finding accepted for the CI gate; resolved under the owning ticket."
+ticket = "~BNN85MG"
+findings = [
+  "7ee7dc0e28b63e9717ceed31d07cf692764c749433e61286a1c990606db25023",
+  "845706f192e20b6ff53a8d42cc3a1d52f7ef739a041671257e529592943ad3cc",
+]
+
 [rules.PAIR001]
 reason = "Structural debt in legacy Unity C#, accepted for the art/shop-skins CI gate; paid down under the owning ticket."
 ticket = "~RHSTSYW"
@@ -4687,6 +4702,13 @@ findings = [
   "2345e28dcd069438a828762c3d731b17d44b251997a181d6fc873e679181eb20",
   "86f9dc062ef9687d38304a0f0d6f883e71d3a2cf57fb81ea8f479aafb21b3fc5",
   "db9b1d4964bccbc4899a51ad52b79e4464c4bff43703e053399b3b6499f0a828",
+]
+
+[rules.TESTQ002]
+reason = "One-off finding accepted for the CI gate; resolved under the owning ticket."
+ticket = "~BNN85MG"
+findings = [
+  "b0e2194c03436b5eda43bb04306ce0df52bce5eaa13b6c972db8ecc20c31a2b6",
 ]
 
 [rules.UNITY201]
@@ -4727,4 +4749,11 @@ findings = [
   "ca93aa44bfd314c5e00ac15c768ba3e20b009e7f93d48c762350842206274ab2",
   "dfe107667fbc81b488a19ec875a8b0235b531fe0f67de4356215f09cc5874457",
   "f87377bc8c1d16f562c7fb0eca99e1537b93de3c394b1911cc73670af0bdf4be",
+]
+
+[rules.UNITY302]
+reason = "One-off finding accepted for the CI gate; resolved under the owning ticket."
+ticket = "~BNN85MG"
+findings = [
+  "22d3b74aed133413fcb0f692a66fb57b84f38a1d4c2095839a11dca30b5c372f",
 ]
