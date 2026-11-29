@@ -2,12 +2,13 @@
 id = "01M8MNJ598GQ700G0MACZTZ4B9"
 title = "Keyboard flight input no longer stays swallowed after a test script's scripted p"
 type = "bug"
-category = "todo"
+category = "done"
+outcome = "fixed"
 priority = "medium"
 points = 1
 reporter = "lognd"
 created = "2026-11-29T22:07:13Z"
-updated = "2026-11-29T22:08:08Z"
+updated = "2026-11-29T22:08:09Z"
 labels = ["no-story"]
 
 [[acceptance]]
