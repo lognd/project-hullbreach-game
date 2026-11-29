@@ -1,0 +1,6 @@
+kind = "field"
+field = "capability"
+new = "hit resolution to favour the player being shot at when clients disagree, and the server to tolerate small inconsistencies"
+at = "2026-11-29T22:12:18Z"
+actor = "lognd"
+rev = 1

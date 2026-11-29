@@ -4,24 +4,16 @@ title = "S49: Favor the defender and forgive honest lag"
 type = "story"
 category = "todo"
 priority = "high"
+points = 5
 parent = "01M3DG5Y07Q4APXVF7R5P60T9Y"
 reporter = "human"
 created = "2026-09-26T00:00:00Z"
-updated = "2026-11-15T12:15:43Z"
+updated = "2026-11-29T22:12:18Z"
+persona = "player"
+capability = "hit resolution to favour the player being shot at when clients disagree, and the server to tolerate small inconsistencies"
+outcome_text = "lag never makes me lose a fight I won on my screen and I am not kicked for a bad wifi moment"
 aliases = ["T-0038"]
 labels = ["jira:SCRUM-70", "owner:mcnairrobotics", "game", "netcode", "milestone:0.3.0"]
-
-[[acceptance]]
-text = "When client and server disagree about a hit, the resolution favors the defender within a documented tolerance."
-bound = false
-
-[[acceptance]]
-text = "Repeated implausible claims lower a client's trust and tighten its tolerance rather than disconnecting it outright."
-bound = false
-
-[[acceptance]]
-text = "Trust events are logged and visible to administrators on the platform."
-bound = false
 +++
 
 https://aliens-against-humanity.atlassian.net/browse/SCRUM-70
