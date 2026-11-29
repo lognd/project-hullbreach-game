@@ -1,0 +1,14 @@
++++
+id = "01M8MNGCRBD7J4NN5WQJ85M8DQ"
+title = "The Easy bot no longer falls into a planet's gravity well while chasing and purs"
+type = "bug"
+category = "todo"
+priority = "medium"
+points = 1
+reporter = "lognd"
+created = "2026-11-29T22:06:15Z"
+updated = "2026-11-29T22:06:15Z"
+labels = ["no-story"]
++++
+
+Backfill ticket for changelog fragment 01EASY0ENGAGE0MOVING00000. no-story: shipped before the ticket existed.
