@@ -770,7 +770,7 @@ MonoBehaviour:
   turretSprite: {fileID: 21300000, guid: 6b7b4537ca1ceba448f7131de38d4c03, type: 3}
   thursterSprite: {fileID: 21300000, guid: 6338a94d3be7d3045b88034fd3e85d2d, type: 3}
   armorSprite: {fileID: 21300000, guid: c2c218d0f0e94a44dbd4116fa4441261, type: 3}
-  finSprite: {fileID: 21300000, guid: ab58b686029d0164c90372393f124efd, type: 3}
+  finSprite: {fileID: 21300000, guid: a9fd8cb34bc2ab244935a40112186306, type: 3}
   blockSprite: {fileID: 21300000, guid: b9e5871c7275e2e4e9ea18f610b6134d, type: 3}
   projectileSprite: {fileID: 21300000, guid: 44b3384c81064054299f0ca8bd3577f9, type: 3}
   asteroidSprites:
