@@ -1,0 +1,6 @@
+kind = "field"
+field = "capability"
+new = "queue for a ranked match and be paired with an opponent of similar rating"
+at = "2026-11-29T22:12:13Z"
+actor = "lognd"
+rev = 1

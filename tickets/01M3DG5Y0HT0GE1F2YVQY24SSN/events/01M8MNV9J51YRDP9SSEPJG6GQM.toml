@@ -1,0 +1,7 @@
+kind = "field"
+field = "acceptance"
+new = ["Given two players on the same network, when one hosts and the other enters the host's address, then the second player joins the match.", "Given both players are connected, when both press ready, then each sees the other's ship and the match starts.", "Given no platform connection, when a LAN match is played, then it works offline and is recorded as unranked."]
+moved = []
+at = "2026-11-29T22:12:12Z"
+actor = "lognd"
+rev = 1

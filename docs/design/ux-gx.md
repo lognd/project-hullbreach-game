@@ -1,6 +1,8 @@
 # Design: UX and game-experience (GX) pass
 
-Status: proposal, 2026-11-15. Written without running the game (see
+Status: draft
+
+Proposal, 2026-11-15. Written without running the game (see
 [What this pass could not assess](#what-this-pass-could-not-assess)).
 Inputs: `docs/` (controls, demo-scene, roadmap, `design/ui-port.md`),
 `Hullbreach.Hud`, `Hullbreach.Game/Hud`, `Hullbreach.Platform`

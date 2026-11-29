@@ -1,0 +1,11 @@
+kind = "create"
+title = "Ships now start 130 units apart facing each other, clear of the planets, and cor"
+type = "task"
+category = "todo"
+priority = "medium"
+points = 1
+labels = ["no-story"]
+body = "Backfill ticket for changelog fragment 01FIGHT0PACING0SPAWNS0000. no-story: shipped before the ticket existed."
+at = "2026-11-29T22:06:17Z"
+actor = "lognd"
+rev = 1

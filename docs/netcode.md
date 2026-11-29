@@ -1,5 +1,7 @@
 # Netcode
 
+Status: current
+
 Everything under `Assets/Scripts/Hullbreach.Net` is plain C#: no
 `UnityEngine`, no specific transport package. It compiles and tests under
 the stock .NET SDK (`tools/plaincs/run_tests.sh`) exactly like Ship, World

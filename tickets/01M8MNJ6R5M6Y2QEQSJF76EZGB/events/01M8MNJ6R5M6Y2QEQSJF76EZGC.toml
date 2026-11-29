@@ -1,0 +1,11 @@
+kind = "create"
+title = "Ships now leave the match spawns with a launch velocity (4 u/s, almost straight"
+type = "task"
+category = "todo"
+priority = "medium"
+points = 1
+labels = ["no-story"]
+body = "Backfill ticket for changelog fragment 01SPAWN0ORBIT0NOFALL0000. no-story: shipped before the ticket existed."
+at = "2026-11-29T22:07:15Z"
+actor = "lognd"
+rev = 1

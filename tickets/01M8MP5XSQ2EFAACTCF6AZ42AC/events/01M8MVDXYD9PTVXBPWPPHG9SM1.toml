@@ -1,0 +1,7 @@
+kind = "field"
+field = "labels"
+old = ["game", "good-first"]
+new = ["game", "good-first", "no-story"]
+at = "2026-11-29T23:49:46Z"
+actor = "lognd"
+rev = 1

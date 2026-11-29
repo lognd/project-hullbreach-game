@@ -1,0 +1,12 @@
+kind = "create"
+title = "Pay down C# doc-comment debt (DOC001) on public Unity APIs"
+type = "task"
+category = "todo"
+priority = "medium"
+points = 5
+scope = ["Assets/Scripts/**"]
+acceptance = ["Given the DOC001 baseline, when a public non-trivial API is documented, then its baseline key is pruned"]
+body = "The repo documents C# with plain // comments plus frob:doc anchors (docs/frob.md D9). DOC001 wants /// XML blocks. Adopted as baselined debt; pay down incrementally, public cross-assembly APIs first, then run frob baseline prune."
+at = "2026-11-29T21:47:04Z"
+actor = "lognd"
+rev = 1

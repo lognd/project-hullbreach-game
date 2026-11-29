@@ -1,0 +1,11 @@
+kind = "create"
+title = "Document environment variables in .env.example"
+type = "task"
+category = "todo"
+priority = "medium"
+points = 1
+labels = ["no-story"]
+body = "Backfill ticket for changelog fragment 01M5XF3K7Q2VNB8T4WJ6H9RYCD. no-story: shipped before the ticket existed."
+at = "2026-11-29T22:11:24Z"
+actor = "lognd"
+rev = 1

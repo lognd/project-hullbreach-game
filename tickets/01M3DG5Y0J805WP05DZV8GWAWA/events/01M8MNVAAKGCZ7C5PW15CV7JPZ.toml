@@ -1,0 +1,7 @@
+kind = "field"
+field = "acceptance"
+old = ["A signed-in player can enter a queue, see they are queued, and cancel.", "Two queued players within the rating window are placed into the same match on a game server without either typing an address.", "The match is recorded as ranked when it ends."]
+moved = [0, 0, 0]
+at = "2026-11-29T22:12:13Z"
+actor = "lognd"
+rev = 1

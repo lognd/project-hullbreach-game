@@ -1,0 +1,13 @@
+kind = "create"
+title = "Pay down dead-code findings (DEAD001)"
+type = "task"
+category = "todo"
+priority = "medium"
+points = 5
+labels = ["tech-debt"]
+scope = ["Assets/Scripts/**"]
+acceptance = ["frob check reports zero DEAD001 findings and the baseline entry is removed"]
+body = "Many are Unity message methods and serialized members that the static graph cannot see; verify each before deleting."
+at = "2026-11-29T22:26:23Z"
+actor = "lognd"
+rev = 1

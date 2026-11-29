@@ -5,6 +5,7 @@ from __future__ import annotations
 import logging
 import re
 import urllib.parse
+from pathlib import PureWindowsPath
 
 from typani import Err, Ok
 
@@ -205,7 +206,7 @@ def check_uptodate(ctx: Ctx) -> Outcome:
         if behind_run is not None and behind_run.stdout.strip().isdigit()
         else 0
     )
-    dirty_run = _run(ctx, ["git", "status", "--porcelain"])
+    dirty_run = _run(ctx, ["git", "status", "-s"])
     dirty = len(dirty_run.stdout.splitlines()) if dirty_run is not None else 0
     note = f"branch {branch}, {dirty} locally changed file(s)"
     if behind == 0:
@@ -217,8 +218,8 @@ def check_uptodate(ctx: Ctx) -> Outcome:
         ]
     else:
         steps = [
-            f"You are on branch '{branch}'. To get the newest game type:\n"
-            "git switch main\ngit pull",
+            f"You are on branch '{branch}'. To get the newest game type:"
+            " git switch main, then git pull.",
         ]
     if dirty:
         steps.insert(0, "You have local changes; save them first with: git stash")
@@ -227,18 +228,19 @@ def check_uptodate(ctx: Ctx) -> Outcome:
 
 def check_path(ctx: Ctx) -> Outcome:
     """Unity dislikes network, synced and very long folder paths."""
-    text = str(ctx.config.repo_root)
-    if text.startswith("\\\\"):
+    repo = ctx.config.repo_root
+    text = str(repo)
+    if PureWindowsPath(repo).drive.startswith("\\\\"):
         return failed(
             f"The game is on a network path ({text}). Unity cannot open it.",
             ["Clone the game into a normal folder, e.g. %USERPROFILE%\\projects."],
         )
     problems = []
-    if " " in text:
+    if any(" " in part for part in repo.parts):
         problems.append("the folder path has spaces (Unity build tools misbehave)")
-    if not text.isascii():
+    if not all(part.isascii() for part in repo.parts):
         problems.append("the folder name has non-English letters")
-    if "onedrive" in text.lower() or "dropbox" in text.lower():
+    if any("onedrive" in part.lower() or "dropbox" in part.lower() for part in repo.parts):
         problems.append("the folder is synced by OneDrive/Dropbox (slow, locks files)")
     if ctx.host.kind == "windows" and len(text) > 100:
         problems.append("the folder path is very long (Windows limits paths)")

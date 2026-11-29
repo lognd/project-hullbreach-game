@@ -25,7 +25,7 @@ namespace Hullbreach.NetCode.Entities
 
         public static bool EverCompleted
         {
-            get { try { return PlayerPrefs.GetInt(DoneKey, 0) == 1; } catch { return false; } }
+            get { try { return PlayerPrefs.GetInt(DoneKey, 0) == 1; } catch (System.Exception e) { Debug.LogWarning("CadetTrial: PlayerPrefs read failed: " + e.Message); return false; } }
         }
 
         public static CadetTrialModel Model { get; private set; }
@@ -104,7 +104,7 @@ namespace Hullbreach.NetCode.Entities
             Model.Update(o, Time.unscaledDeltaTime);
             if (!was && Model.Complete)
             {
-                try { PlayerPrefs.SetInt(DoneKey, 1); PlayerPrefs.Save(); } catch { }
+                try { PlayerPrefs.SetInt(DoneKey, 1); PlayerPrefs.Save(); } catch (System.Exception e) { Debug.LogWarning("CadetTrial: PlayerPrefs write failed: " + e.Message); }
                 HullbreachMatchHudView.Feed.Push("CADET TRIAL COMPLETE", HudColor.SteerWhite, Time.unscaledTime);
                 Hullbreach.Game.FeelFx.PlayClick();
             }

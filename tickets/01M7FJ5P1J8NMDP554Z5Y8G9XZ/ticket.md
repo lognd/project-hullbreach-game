@@ -4,18 +4,25 @@ title = "Server tests for mid-match placement refusals (Disconnected, WouldBuckl
 type = "task"
 category = "todo"
 priority = "medium"
-points = 2
+points = 1
 parent = "01M3DG5Y0QWT3XQ9HHJGV4H9H0"
 reporter = "lognd"
 created = "2026-11-15T12:16:05Z"
-updated = "2026-11-16T01:37:48Z"
-labels = ["game"]
+updated = "2026-11-29T23:44:22Z"
+labels = ["game", "good-first"]
+scope = ["tools/plaincs/Hullbreach.Plain.Tests/**"]
 
 [[acceptance]]
-text = "A mid-match PlaceBlock of a disconnected cell is refused with Disconnected and not distrusted"
+text = "Given a mid-match PlaceBlock of a disconnected cell, when the server handles it, then it is refused with Disconnected and the player is not distrusted."
 bound = false
 
 [[acceptance]]
-text = "A mid-match PlaceBlock that would fail immediately under load is refused with WouldBuckle"
+text = "Given a mid-match PlaceBlock that would fail immediately under load, when the server handles it, then it is refused with WouldBuckle."
 bound = false
 +++
+
+## Start here
+
+- Files to read first: the files in this ticket scope
+- Test command: tools/plaincs/run_tests.sh (engine-free) or uv run pytest in tools/hbtools
+- Who to ask: the team channel

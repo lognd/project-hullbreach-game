@@ -1,5 +1,7 @@
 # Hullbreach.World reference
 
+Status: current
+
 Per-type reference for `Assets/Scripts/Hullbreach.World`, linked from the code by
 `// frob:doc docs/reference/hullbreach-world.md#<anchor>`. One heading per
 public type; each heading carries the `describes:` lines for that

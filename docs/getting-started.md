@@ -1,5 +1,7 @@
 # Getting started (no programming needed)
 
+Status: current
+
 This guide is for someone who has never used Unity or written code. It
 walks you through installing the editor, playing the demo, changing
 numbers to see what happens, and making small additions by copying

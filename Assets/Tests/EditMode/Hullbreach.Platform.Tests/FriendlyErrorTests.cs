@@ -4,12 +4,12 @@ namespace Hullbreach.Platform.Tests
 {
     // Raw service text never reaches the player; game-authored messages do.
     // frob:ticket 01M6WV5HP3KVSZNJT6H99MFS3Z
-    // frob:tests Hullbreach.Platform.FriendlyError
     public sealed class FriendlyErrorTests
     {
         [Test]
         public void OwnMessagePassesThrough()
         {
+            // frob:tests Assets/Scripts/Hullbreach.Platform/FriendlyError.cs::FriendlyError.From kind="unit"
             Assert.AreEqual("Lobby passwords must be 8 to 64 characters.",
                 FriendlyError.From("Lobby passwords must be 8 to 64 characters."));
         }

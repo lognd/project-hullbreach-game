@@ -35,7 +35,7 @@ namespace Hullbreach.Game
         // frob:doc docs/reference/hullbreach-game.md#legacydemoinput
         public static readonly LegacyDemoInput Instance = new LegacyDemoInput();
 
-        // frob:todo 01M3DG5Y1H348G5W2FW9KPWZ9J migrate to the new Input System (A5, S27-2).
+        // note: migrate to the new Input System (A5, S27-2).
 
         // Raw axis through the shared dead zone and curve; ShipBody does its own throttle ramping.
         // frob:ticket 01M6WV815GYEJ58MTM4HSS4Z6K

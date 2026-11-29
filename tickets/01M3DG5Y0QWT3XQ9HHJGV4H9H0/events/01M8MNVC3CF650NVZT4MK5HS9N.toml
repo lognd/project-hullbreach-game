@@ -1,0 +1,6 @@
+kind = "field"
+field = "capability"
+new = "add blocks to my ship while the match is running"
+at = "2026-11-29T22:12:15Z"
+actor = "lognd"
+rev = 1

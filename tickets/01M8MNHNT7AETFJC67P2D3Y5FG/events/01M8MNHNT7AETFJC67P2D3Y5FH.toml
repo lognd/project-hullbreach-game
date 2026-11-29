@@ -1,0 +1,11 @@
+kind = "create"
+title = "The offline bot now holds still in build mode until the match runs (it used to f"
+type = "task"
+category = "todo"
+priority = "medium"
+points = 1
+labels = ["no-story"]
+body = "Backfill ticket for changelog fragment 01OFFLINE0BOT0BUILDFREEZE0. no-story: shipped before the ticket existed."
+at = "2026-11-29T22:06:57Z"
+actor = "lognd"
+rev = 1

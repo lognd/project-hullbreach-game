@@ -1,0 +1,11 @@
+kind = "create"
+title = "The server now reads a joining client address through the real NetworkStreamDriv"
+type = "bug"
+category = "todo"
+priority = "medium"
+points = 1
+labels = ["no-story"]
+body = "Backfill ticket for changelog fragment 01REMOTE0ENDPOINT0COMPILE0FIX. no-story: shipped before the ticket existed."
+at = "2026-11-29T22:07:08Z"
+actor = "lognd"
+rev = 1

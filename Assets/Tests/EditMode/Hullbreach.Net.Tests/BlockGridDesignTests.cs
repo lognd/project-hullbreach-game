@@ -76,7 +76,7 @@ namespace Hullbreach.Net.Tests
         [Test]
         public void SaveFile_ThenLoadFile_RoundTrips()
         {
-            string path = Path.Combine(Path.GetTempPath(), "hb-design-" + System.Guid.NewGuid().ToString("N") + ".json");
+            string path = Path.Combine(Path.GetTempPath(), "hb-design-roundtrip-" + System.Diagnostics.Process.GetCurrentProcess().Id + ".json");
             try
             {
                 Assert.IsNull(BlockGridDesign.SaveFile(path, Sample()));

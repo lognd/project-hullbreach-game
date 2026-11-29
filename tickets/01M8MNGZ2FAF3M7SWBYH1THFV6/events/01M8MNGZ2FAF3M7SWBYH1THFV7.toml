@@ -1,0 +1,11 @@
+kind = "create"
+title = "Cadet Trial is now a scripted checklist (fly, steer, brake, fire, build a block"
+type = "task"
+category = "todo"
+priority = "medium"
+points = 1
+labels = ["no-story"]
+body = "Backfill ticket for changelog fragment 01M7F0CADETTRIAL00000000. no-story: shipped before the ticket existed."
+at = "2026-11-29T22:06:34Z"
+actor = "lognd"
+rev = 1

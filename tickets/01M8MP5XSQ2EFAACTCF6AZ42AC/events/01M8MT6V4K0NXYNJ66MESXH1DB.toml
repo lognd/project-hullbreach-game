@@ -1,0 +1,21 @@
+kind = "field"
+field = "body"
+old = """
+Follow-up to the queue connect flow (HullbreachQueueConnect.ResolveHost).
+
+## Start here
+
+- Files to read first: <TODO: list the files>
+- Test command: <TODO: the command that runs the tests>
+- Who to ask: <TODO: a handle or channel>"""
+new = """
+Follow-up to the queue connect flow (HullbreachQueueConnect.ResolveHost).
+
+## Start here
+
+- Files to read first: the files in this ticket scope
+- Test command: tools/plaincs/run_tests.sh (engine-free) or uv run pytest in tools/hbtools
+- Who to ask: the team channel"""
+at = "2026-11-29T23:28:25Z"
+actor = "lognd"
+rev = 1

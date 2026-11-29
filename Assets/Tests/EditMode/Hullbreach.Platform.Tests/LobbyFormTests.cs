@@ -4,7 +4,6 @@ namespace Hullbreach.Platform.Tests
 {
     // Lobby form parsing, local validation and the Esc rule.
     // frob:ticket 01M6WV5HP3KVSZNJT6H99MFS3Z
-    // frob:tests Hullbreach.Platform.LobbyForm
     public sealed class LobbyFormTests
     {
         [TestCase("4", 4)]
@@ -15,6 +14,7 @@ namespace Hullbreach.Platform.Tests
         [TestCase("500", 16)]
         public void ParsePlayersDefaultsAndClamps(string text, int expected)
         {
+            // frob:tests Assets/Scripts/Hullbreach.Platform/LobbyForm.cs::LobbyForm.ParsePlayers kind="unit"
             Assert.AreEqual(expected, LobbyForm.ParsePlayers(text));
         }
 
@@ -30,6 +30,7 @@ namespace Hullbreach.Platform.Tests
         [Test]
         public void PasswordOverSixtyFourIsAProblem()
         {
+            // frob:tests Assets/Scripts/Hullbreach.Platform/LobbyForm.cs::LobbyForm.PasswordProblem kind="unit"
             Assert.IsNotNull(LobbyForm.PasswordProblem(new string('x', 65)));
         }
 
@@ -38,12 +39,14 @@ namespace Hullbreach.Platform.Tests
         [TestCase("ABC123", true)]
         public void CodeProblemFlagsBlank(string code, bool ok)
         {
+            // frob:tests Assets/Scripts/Hullbreach.Platform/LobbyForm.cs::LobbyForm.CodeProblem kind="unit"
             Assert.AreEqual(ok, LobbyForm.CodeProblem(code) == null);
         }
 
         [Test]
         public void EscapeLeavesOnlyWhenInRoomAndIdle()
         {
+            // frob:tests Assets/Scripts/Hullbreach.Platform/LobbyForm.cs::LobbyForm.EscapeLeavesRoom kind="unit"
             Assert.IsTrue(LobbyForm.EscapeLeavesRoom(true, false));
             Assert.IsFalse(LobbyForm.EscapeLeavesRoom(true, true));
             Assert.IsFalse(LobbyForm.EscapeLeavesRoom(false, false));

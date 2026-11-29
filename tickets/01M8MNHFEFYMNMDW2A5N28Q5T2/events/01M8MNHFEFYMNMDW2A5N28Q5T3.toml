@@ -1,0 +1,11 @@
+kind = "create"
+title = "Added the post-match results screen"
+type = "task"
+category = "todo"
+priority = "medium"
+points = 1
+labels = ["no-story"]
+body = "Backfill ticket for changelog fragment 01M7F0RESULTSSCREEN000000. no-story: shipped before the ticket existed."
+at = "2026-11-29T22:06:51Z"
+actor = "lognd"
+rev = 1

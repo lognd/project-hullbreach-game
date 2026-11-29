@@ -1,0 +1,11 @@
+kind = "field"
+field = "body"
+new = """
+## Start here
+
+- Files to read first: the files in this ticket scope
+- Test command: tools/plaincs/run_tests.sh (engine-free) or uv run pytest in tools/hbtools
+- Who to ask: the team channel"""
+at = "2026-11-29T23:28:26Z"
+actor = "lognd"
+rev = 1

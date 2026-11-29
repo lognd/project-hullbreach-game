@@ -1,0 +1,17 @@
+# Weekly dependency update pull requests for every package ecosystem the
+# repository really uses. Unity packages (Packages/manifest.json) are not
+# covered: Dependabot has no Unity ecosystem, so those are bumped by hand.
+version: 2
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+  - package-ecosystem: "nuget"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+  - package-ecosystem: "pip"
+    directory: "/tools/hbtools"
+    schedule:
+      interval: "weekly"

@@ -1,0 +1,13 @@
+kind = "create"
+title = "Pay down duplicate-code findings (DUP001/DUP002)"
+type = "task"
+category = "todo"
+priority = "medium"
+points = 5
+labels = ["tech-debt"]
+scope = ["Assets/Scripts/**"]
+acceptance = ["frob check reports zero DUP001 and DUP002 findings and the baseline entries are removed"]
+body = "Baselined while getting CI green on art/shop-skins; extract shared helpers incrementally."
+at = "2026-11-29T22:26:22Z"
+actor = "lognd"
+rev = 1

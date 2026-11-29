@@ -22,7 +22,7 @@ def test_play_parser_knows_every_command() -> None:
         ["logs", "--follow"],
         ["--port", "7990", "--platform-url", "http://10.0.0.2:8000", "two-local"],
     ]:
-        parser.parse_args(argv)
+        assert parser.parse_args(argv) is not None
 
 
 def test_secrets_are_not_command_line_options() -> None:

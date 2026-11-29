@@ -1,0 +1,11 @@
+kind = "create"
+title = "The Easy bot no longer falls into a planet's gravity well while chasing and purs"
+type = "bug"
+category = "todo"
+priority = "medium"
+points = 1
+labels = ["no-story"]
+body = "Backfill ticket for changelog fragment 01EASY0ENGAGE0MOVING00000. no-story: shipped before the ticket existed."
+at = "2026-11-29T22:06:15Z"
+actor = "lognd"
+rev = 1

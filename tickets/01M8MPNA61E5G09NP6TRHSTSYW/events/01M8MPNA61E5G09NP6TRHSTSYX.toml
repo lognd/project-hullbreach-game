@@ -1,0 +1,13 @@
+kind = "create"
+title = "Pay down Unity lifecycle and coupling findings (UNITY201/202, COH001, PAIR001, LARGE001)"
+type = "task"
+category = "todo"
+priority = "medium"
+points = 5
+labels = ["tech-debt"]
+scope = ["Assets/Scripts/**"]
+acceptance = ["frob check reports zero UNITY201, UNITY202, COH001, PAIR001 and LARGE001 findings and the baseline entries are removed"]
+body = "Baselined for CI; split ShipBody.cs, add OnDisable unsubscribe, cache lookups."
+at = "2026-11-29T22:26:25Z"
+actor = "lognd"
+rev = 1

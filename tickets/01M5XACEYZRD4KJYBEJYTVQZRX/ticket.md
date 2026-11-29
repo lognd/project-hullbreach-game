@@ -4,11 +4,13 @@ title = "S29-3b: Unity connect flow consumes ConnectRequest (queue screen to sce
 type = "task"
 category = "todo"
 priority = "high"
+points = 2
 parent = "01M3DG5Y0J805WP05DZV8GWAWA"
 reporter = "mcnairrobotics"
 created = "2026-10-26T23:57:57Z"
-updated = "2026-11-15T13:17:22Z"
-labels = ["game", "owner:mcnairrobotics"]
+updated = "2026-11-29T23:49:47Z"
+labels = ["game", "owner:mcnairrobotics", "no-story"]
+scope = ["Assets/Scripts/Hullbreach.NetCode.Entities/**"]
 
 [[acceptance]]
 text = "A found match becomes a resolvable connect target (ConnectRequest/ConnectTarget, tests)"

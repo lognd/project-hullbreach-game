@@ -4,7 +4,6 @@ namespace Hullbreach.Platform.Tests
 {
     // The palette matches the platform web exactly.
     // frob:ticket 01M6WV5HP3KVSZNJT6H99MFS3Z
-    // frob:tests Hullbreach.Platform.BrandPalette
     public sealed class BrandPaletteTests
     {
         [Test]
@@ -22,6 +21,9 @@ namespace Hullbreach.Platform.Tests
         [Test]
         public void ChannelsUnpack()
         {
+            // frob:tests Assets/Scripts/Hullbreach.Platform/BrandPalette.cs::BrandPalette.R kind="unit"
+            // frob:tests Assets/Scripts/Hullbreach.Platform/BrandPalette.cs::BrandPalette.G kind="unit"
+            // frob:tests Assets/Scripts/Hullbreach.Platform/BrandPalette.cs::BrandPalette.B kind="unit"
             Assert.AreEqual(0xFF, BrandPalette.R(BrandPalette.Orange));
             Assert.AreEqual(0x6A, BrandPalette.G(BrandPalette.Orange));
             Assert.AreEqual(0x1F, BrandPalette.B(BrandPalette.Orange));

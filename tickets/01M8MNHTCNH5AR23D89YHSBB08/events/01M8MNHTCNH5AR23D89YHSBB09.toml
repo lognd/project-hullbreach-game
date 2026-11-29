@@ -1,0 +1,11 @@
+kind = "create"
+title = "At 16:9 the READY button no longer covers the Retro hotbar slot; the button is n"
+type = "bug"
+category = "todo"
+priority = "medium"
+points = 1
+labels = ["no-story"]
+body = "Backfill ticket for changelog fragment 01READY0BUTTON0CLEARS0HOTBAR. no-story: shipped before the ticket existed."
+at = "2026-11-29T22:07:02Z"
+actor = "lognd"
+rev = 1
