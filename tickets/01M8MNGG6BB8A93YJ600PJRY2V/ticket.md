@@ -2,7 +2,8 @@
 id = "01M8MNGG6BB8A93YJ600PJRY2V"
 title = "The bottom flight-controls hint is larger and clearer, and it is hidden during t"
 type = "task"
-category = "todo"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 1
 reporter = "lognd"
