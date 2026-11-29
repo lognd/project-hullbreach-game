@@ -2,7 +2,8 @@
 id = "01M8MNGMHX5X0DFFB3EEHD1N7Q"
 title = "Flight HUD"
 type = "task"
-category = "todo"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 1
 reporter = "lognd"
