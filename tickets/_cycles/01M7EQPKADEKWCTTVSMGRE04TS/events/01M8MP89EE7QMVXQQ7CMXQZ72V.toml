@@ -1,0 +1,6 @@
+kind = "cycle"
+op = "retro"
+text = "Went well: the online path landed end to end (queue handoff, dedicated-server join, skins on ships, bot opponents, results screen) and the engine-free plaincs suite stayed green. Went badly: the ledger lagged the code, so shipped changes had no ticket and changelog fragments carried invented ids; four stories sat in todo for two months without structured criteria; DOC001 debt on public C# APIs grew unnoticed. Change: every change starts from a ticket, fragments are named after it, stories carry persona/capability/GWT criteria before entering a cycle, and the DOC001 baseline (ticket RZ4YY55) only shrinks."
+at = "2026-11-29T22:18:45Z"
+actor = "lognd"
+rev = 1
