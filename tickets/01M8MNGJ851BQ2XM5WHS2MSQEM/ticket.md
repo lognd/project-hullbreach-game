@@ -2,7 +2,8 @@
 id = "01M8MNGJ851BQ2XM5WHS2MSQEM"
 title = "Hard planet landings now dead-stop with damage"
 type = "task"
-category = "todo"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 1
 reporter = "lognd"
