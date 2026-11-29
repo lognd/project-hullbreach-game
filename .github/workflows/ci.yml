@@ -79,6 +79,16 @@ jobs:
           "$HOME/.local/bin/frob" --version
       - name: ledger health
         run: frob ticket doctor --text
+      # COV004 reads .frob/coverage/<language>.info, which is git-ignored and
+      # absent from a fresh checkout; write the hbtools report with repo-relative paths.
+      - uses: astral-sh/setup-uv@38f3f104447c67c051c4a08e39b64a148898af3a # v4
+      - name: python coverage report for frob
+        run: |
+          mkdir -p .frob/coverage
+          cd tools/hbtools
+          uv run --with pytest-cov pytest -q --cov=src --cov-report=lcov:lcov.tmp
+          sed 's#^SF:#SF:tools/hbtools/#' lcov.tmp > ../../.frob/coverage/python.info
+          rm lcov.tmp
       - name: rule gate
         run: frob check --text
 
