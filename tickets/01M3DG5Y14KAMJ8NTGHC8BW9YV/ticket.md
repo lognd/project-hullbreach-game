@@ -4,24 +4,16 @@ title = "S47: Run matches on an authoritative server"
 type = "story"
 category = "todo"
 priority = "critical"
+points = 8
 parent = "01M3DG5Y07Q4APXVF7R5P60T9Y"
 reporter = "human"
 created = "2026-09-26T00:00:00Z"
-updated = "2026-11-15T12:15:43Z"
+updated = "2026-11-29T22:12:16Z"
+persona = "player"
+capability = "the match simulated on a server that both clients send inputs to"
+outcome_text = "my opponent's client cannot decide that I lost"
 aliases = ["T-0036"]
 labels = ["jira:SCRUM-68", "owner:mcnairrobotics", "game", "netcode", "milestone:0.1.0"]
-
-[[acceptance]]
-text = "Both clients send inputs over UDP and receive authoritative state from the server."
-bound = false
-
-[[acceptance]]
-text = "A client that stops sending is disconnected after a timeout and the match resolves per the rules."
-bound = false
-
-[[acceptance]]
-text = "The same server binary hosts LAN and internet matches."
-bound = false
 +++
 
 https://aliens-against-humanity.atlassian.net/browse/SCRUM-68

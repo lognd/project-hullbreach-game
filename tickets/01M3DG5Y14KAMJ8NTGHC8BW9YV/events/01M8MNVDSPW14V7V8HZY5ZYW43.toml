@@ -1,0 +1,7 @@
+kind = "field"
+field = "acceptance"
+old = ["Both clients send inputs over UDP and receive authoritative state from the server.", "A client that stops sending is disconnected after a timeout and the match resolves per the rules.", "The same server binary hosts LAN and internet matches."]
+moved = [0, 0, 0]
+at = "2026-11-29T22:12:16Z"
+actor = "lognd"
+rev = 1
