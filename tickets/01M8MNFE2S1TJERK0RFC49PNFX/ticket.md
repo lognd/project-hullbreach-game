@@ -2,7 +2,8 @@
 id = "01M8MNFE2S1TJERK0RFC49PNFX"
 title = "Normalise sound effect levels"
 type = "task"
-category = "todo"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 1
 reporter = "lognd"
