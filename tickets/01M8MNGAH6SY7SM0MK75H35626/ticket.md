@@ -2,7 +2,8 @@
 id = "01M8MNGAH6SY7SM0MK75H35626"
 title = "Easy bots now close to about 13 blocks (0.6 of their personality's engage range)"
 type = "task"
-category = "todo"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 1
 reporter = "lognd"
