@@ -2,7 +2,8 @@
 id = "01M8MNSQSFEM8T4Z7MV0CH0TTY"
 title = "Fix SonarCloud findings across the Unity assemblies"
 type = "task"
-category = "todo"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 1
 reporter = "lognd"
