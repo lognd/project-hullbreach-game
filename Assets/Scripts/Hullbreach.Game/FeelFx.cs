@@ -178,7 +178,11 @@ namespace Hullbreach.Game
                 var store = new GameSettingsStore(System.IO.Path.Combine(Application.persistentDataPath, "settings.txt"));
                 _s = store.Load();
             }
-            catch { _s = new GameSettings(); }
+            catch (System.Exception e)
+            {
+                Debug.LogWarning("FeelFx: settings unreadable, using defaults: " + e.Message);
+                _s = new GameSettings();
+            }
 
             _font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             _voices = new AudioSource[AudioVoices];

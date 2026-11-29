@@ -240,7 +240,7 @@ namespace Hullbreach.NetCode.Entities
         static void RememberDesign()
         {
             if (!TryGetLocalShip(out ShipBody ship) || ship.Grid.Count < 2) return;
-            try { PlayerPrefs.SetString(LastDesignKey, ShipDesignCodec.Encode(ship.Grid)); PlayerPrefs.Save(); } catch { }
+            try { PlayerPrefs.SetString(LastDesignKey, ShipDesignCodec.Encode(ship.Grid)); PlayerPrefs.Save(); } catch (System.Exception e) { Debug.LogWarning("Gameplay: could not remember the design: " + e.Message); }
         }
 
         // Once per match, as soon as the server has our ship: put the remembered design back. The Cadet Trial keeps the
@@ -251,7 +251,7 @@ namespace Hullbreach.NetCode.Entities
             if (!TryGetLocalShip(out ShipBody ship)) return;
             s_designApplied = true;
             string saved = null;
-            try { saved = PlayerPrefs.GetString(LastDesignKey, string.Empty); } catch { }
+            try { saved = PlayerPrefs.GetString(LastDesignKey, string.Empty); } catch (System.Exception e) { Debug.LogWarning("Gameplay: could not read the saved design: " + e.Message); }
             if (string.IsNullOrEmpty(saved) || saved == ShipDesignCodec.Encode(ship.Grid)) return;
             if (!ShipDesignCodec.TryDecode(saved, out var blocks) || !ShipDesignCodec.TryBuildGrid(blocks, out _, out _)) return;
             Designs.Enqueue(saved);
@@ -294,7 +294,7 @@ namespace Hullbreach.NetCode.Entities
                 ColorblindPalette = new GameSettingsStore(
                     System.IO.Path.Combine(Application.persistentDataPath, "settings.txt"), null).Load().ColorblindPalette;
             }
-            catch { ColorblindPalette = false; }
+            catch (System.Exception e) { Debug.LogWarning("Gameplay: settings unreadable, palette off: " + e.Message); ColorblindPalette = false; }
             PublishStatus();
         }
 

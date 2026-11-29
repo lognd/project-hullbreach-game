@@ -14,22 +14,22 @@ namespace Hullbreach.NetCode.Entities
 
         public static int LastTier
         {
-            get { try { return UnityEngine.PlayerPrefs.GetInt(TierKey, -1); } catch { return -1; } }
+            get { try { return UnityEngine.PlayerPrefs.GetInt(TierKey, -1); } catch (System.Exception e) { UnityEngine.Debug.LogWarning("BotMatchView: PlayerPrefs read failed: " + e.Message); return -1; } }
         }
 
         public static bool AnyMatchCompleted
         {
-            get { try { return UnityEngine.PlayerPrefs.GetInt(DoneKey, 0) > 0; } catch { return false; } }
+            get { try { return UnityEngine.PlayerPrefs.GetInt(DoneKey, 0) > 0; } catch (System.Exception e) { UnityEngine.Debug.LogWarning("BotMatchView: PlayerPrefs read failed: " + e.Message); return false; } }
         }
 
         public static void RememberTier(BotDifficulty difficulty)
         {
-            try { UnityEngine.PlayerPrefs.SetInt(TierKey, (int)difficulty); UnityEngine.PlayerPrefs.Save(); } catch { }
+            try { UnityEngine.PlayerPrefs.SetInt(TierKey, (int)difficulty); UnityEngine.PlayerPrefs.Save(); } catch (System.Exception e) { UnityEngine.Debug.LogWarning("BotMatchView: PlayerPrefs write failed: " + e.Message); }
         }
 
         public static void NoteMatchCompleted()
         {
-            try { UnityEngine.PlayerPrefs.SetInt(DoneKey, UnityEngine.PlayerPrefs.GetInt(DoneKey, 0) + 1); UnityEngine.PlayerPrefs.Save(); } catch { }
+            try { UnityEngine.PlayerPrefs.SetInt(DoneKey, UnityEngine.PlayerPrefs.GetInt(DoneKey, 0) + 1); UnityEngine.PlayerPrefs.Save(); } catch (System.Exception e) { UnityEngine.Debug.LogWarning("BotMatchView: PlayerPrefs write failed: " + e.Message); }
         }
 
         /// <summary>The tier to highlight: last used, else EASY for a newcomer, else the rating's suggestion.</summary>
