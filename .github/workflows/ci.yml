@@ -13,6 +13,10 @@ on:
   push:
     branches: ["main"]
 
+# Least privilege: every job only reads the repository.
+permissions:
+  contents: read
+
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
@@ -21,8 +25,11 @@ jobs:
   tree:
     name: unity tree
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
       - name: check committed tree
         run: scripts/check_unity_tree.sh
 
@@ -31,9 +38,12 @@ jobs:
   plaincs:
     name: simulation tests
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4.3.1
         with:
           dotnet-version: "8.0.x"
       - name: build and test
@@ -47,8 +57,11 @@ jobs:
   frob:
     name: frob check
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
       # The ledger writes to the checked-out branch (frob.toml ref_mode =
       # branch) and refuses a detached HEAD (E-LEDGER-DETACHED), which is
       # what a pull_request checkout is. Put HEAD on a named branch.
@@ -71,7 +84,7 @@ jobs:
 
   # S47-4: a headless Linux dedicated-server player, built by the project's own
   # HullbreachBuild entry point inside the game-ci editor image. Needs a Unity
-  # license, which this repo does not have yet (TODO.md); until the UNITY_LICENSE
+  # license, which this repo does not have yet (frob:todo 01M7FJ5QYA35M6ZV1S3TDMCBBG); until the UNITY_LICENSE
   # secret exists (and always on fork pull requests, which get no secrets) the
   # job reports success with a notice instead of failing the gate. Mono, not
   # IL2CPP, so the plain editor image is enough; this is a build check, not a
@@ -82,7 +95,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
       - name: check for a Unity license
         id: license
         env:
@@ -94,13 +109,13 @@ jobs:
             echo "present=false" >> "$GITHUB_OUTPUT"
             echo "::notice::UNITY_LICENSE is not set (or this is a fork pull request): skipping the Linux server build."
           fi
-      - uses: actions/cache@v4
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         if: steps.license.outputs.present == 'true'
         with:
           path: Library
           key: Library-linux-server-${{ hashFiles('Packages/packages-lock.json', 'ProjectSettings/ProjectVersion.txt') }}
           restore-keys: Library-linux-server-
-      - uses: game-ci/unity-builder@v4
+      - uses: game-ci/unity-builder@4423ee75828dff56037d1d1cfdac6b68e3a6ba00 # v4.8.2
         if: steps.license.outputs.present == 'true'
         env:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
@@ -118,7 +133,7 @@ jobs:
           test -f Builds/linux-server/HullbreachServer.x86_64
           test -f Builds/linux-server/hullbreach-build.json
           ls -la Builds/linux-server
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: steps.license.outputs.present == 'true'
         with:
           name: hullbreach-linux-server
@@ -131,6 +146,7 @@ jobs:
     runs-on: ubuntu-latest
     needs: [tree, plaincs, frob, server-build]
     if: always()
+    timeout-minutes: 30
     steps:
       - name: verify every job succeeded
         run: |
