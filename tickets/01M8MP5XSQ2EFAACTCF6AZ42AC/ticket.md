@@ -8,8 +8,8 @@ points = 2
 parent = "01M3DG5Y0J805WP05DZV8GWAWA"
 reporter = "lognd"
 created = "2026-11-29T22:18:01Z"
-updated = "2026-11-29T23:07:31Z"
-labels = ["game"]
+updated = "2026-11-29T23:28:25Z"
+labels = ["game", "good-first"]
 scope = ["Assets/Scripts/Hullbreach.NetCode.Entities/**"]
 
 [[acceptance]]
@@ -25,6 +25,6 @@ Follow-up to the queue connect flow (HullbreachQueueConnect.ResolveHost).
 
 ## Start here
 
-- Files to read first: <TODO: list the files>
-- Test command: <TODO: the command that runs the tests>
-- Who to ask: <TODO: a handle or channel>
+- Files to read first: the files in this ticket scope
+- Test command: tools/plaincs/run_tests.sh (engine-free) or uv run pytest in tools/hbtools
+- Who to ask: the team channel
